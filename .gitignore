@@ -1,0 +1,9 @@
+.gradle/
+build/
+run/
+.idea/
+*.iml
+.gradle-user-home/
+/logs/
+/Create-mc1.21.1-6.0.10/
+/Create-mc1.21.1-6.0.10.zip

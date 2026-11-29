@@ -1,0 +1,49 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "create:block/copper_underside",
+    "copper": "create:block/copper_underside",
+    "brass": "create:block/brass_block"
+  },
+  "elements": [
+    {
+      "name": "Magnetic lifting shoe",
+      "from": [2.5, 0, 3],
+      "to": [13.5, 1.5, 13],
+      "faces": {
+        "north": {"texture": "#copper", "uv": [2, 2, 13, 3.5]},
+        "south": {"texture": "#copper", "uv": [2, 2, 13, 3.5]},
+        "west": {"texture": "#copper", "uv": [2, 2, 12, 3.5]},
+        "east": {"texture": "#copper", "uv": [2, 2, 12, 3.5]},
+        "up": {"texture": "#copper", "uv": [2, 2, 13, 12]},
+        "down": {"texture": "#copper", "uv": [2, 2, 13, 12]}
+      }
+    },
+    {
+      "name": "Brass magnet cover",
+      "from": [3.5, 1.5, 4],
+      "to": [12.5, 3.5, 12],
+      "faces": {
+        "north": {"texture": "#brass", "uv": [2, 2, 11, 4]},
+        "south": {"texture": "#brass", "uv": [2, 2, 11, 4]},
+        "west": {"texture": "#brass", "uv": [2, 2, 10, 4]},
+        "east": {"texture": "#brass", "uv": [2, 2, 10, 4]},
+        "up": {"texture": "#brass", "uv": [2, 2, 11, 10]},
+        "down": {"texture": "#brass", "uv": [2, 2, 11, 10]}
+      }
+    },
+    {
+      "name": "Bronze rope ferrule",
+      "from": [6, 3.5, 6],
+      "to": [10, 5.5, 10],
+      "faces": {
+        "north": {"texture": "#copper", "uv": [2, 2, 6, 4]},
+        "south": {"texture": "#copper", "uv": [2, 2, 6, 4]},
+        "west": {"texture": "#copper", "uv": [2, 2, 6, 4]},
+        "east": {"texture": "#copper", "uv": [2, 2, 6, 4]},
+        "up": {"texture": "#copper", "uv": [2, 2, 6, 6]},
+        "down": {"texture": "#copper", "uv": [2, 2, 6, 6]}
+      }
+    }
+  ]
+}

@@ -1,0 +1,216 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "create:block/industrial_iron_block",
+    "iron": "create:block/girder"
+  },
+  "elements": [
+    {
+      "name": "Lower flange",
+      "from": [
+        0,
+        4.5,
+        4
+      ],
+      "to": [
+        16,
+        5.5,
+        12
+      ],
+      "faces": {
+        "north": {
+          "texture": "#iron",
+          "uv": [
+            0,
+            4,
+            8,
+            5
+          ]
+        },
+        "south": {
+          "texture": "#iron",
+          "uv": [
+            0,
+            4,
+            8,
+            5
+          ]
+        },
+        "east": {
+          "texture": "#iron",
+          "uv": [
+            12,
+            2,
+            16,
+            3
+          ]
+        },
+        "west": {
+          "texture": "#iron",
+          "uv": [
+            12,
+            2,
+            16,
+            3
+          ]
+        },
+        "up": {
+          "texture": "#iron",
+          "uv": [
+            8,
+            0,
+            16,
+            4
+          ]
+        },
+        "down": {
+          "texture": "#iron",
+          "uv": [
+            8,
+            0,
+            16,
+            4
+          ]
+        }
+      }
+    },
+    {
+      "name": "Riveted web",
+      "from": [
+        0,
+        5.5,
+        6
+      ],
+      "to": [
+        16,
+        9.5,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#iron",
+          "uv": [
+            0,
+            5,
+            8,
+            9
+          ]
+        },
+        "south": {
+          "texture": "#iron",
+          "uv": [
+            0,
+            5,
+            8,
+            9
+          ]
+        },
+        "east": {
+          "texture": "#iron",
+          "uv": [
+            8,
+            1,
+            12,
+            3
+          ]
+        },
+        "west": {
+          "texture": "#iron",
+          "uv": [
+            8,
+            1,
+            12,
+            3
+          ]
+        },
+        "up": {
+          "texture": "#iron",
+          "uv": [
+            8,
+            0,
+            16,
+            4
+          ]
+        },
+        "down": {
+          "texture": "#iron",
+          "uv": [
+            8,
+            0,
+            16,
+            4
+          ]
+        }
+      }
+    },
+    {
+      "name": "Running surface",
+      "from": [
+        0,
+        9.5,
+        4
+      ],
+      "to": [
+        16,
+        11.5,
+        12
+      ],
+      "faces": {
+        "north": {
+          "texture": "#iron",
+          "uv": [
+            0,
+            4,
+            8,
+            5
+          ]
+        },
+        "south": {
+          "texture": "#iron",
+          "uv": [
+            0,
+            4,
+            8,
+            5
+          ]
+        },
+        "east": {
+          "texture": "#iron",
+          "uv": [
+            12,
+            1,
+            16,
+            2
+          ]
+        },
+        "west": {
+          "texture": "#iron",
+          "uv": [
+            12,
+            1,
+            16,
+            2
+          ]
+        },
+        "up": {
+          "texture": "#iron",
+          "uv": [
+            0,
+            0,
+            8,
+            4
+          ]
+        },
+        "down": {
+          "texture": "#iron",
+          "uv": [
+            0,
+            0,
+            8,
+            4
+          ]
+        }
+      }
+    }
+  ]
+}

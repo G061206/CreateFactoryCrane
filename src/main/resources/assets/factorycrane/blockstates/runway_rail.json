@@ -1,0 +1,11 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "factorycrane:block/runway_rail"
+    },
+    "axis=z": {
+      "model": "factorycrane:block/runway_rail",
+      "y": 90
+    }
+  }
+}

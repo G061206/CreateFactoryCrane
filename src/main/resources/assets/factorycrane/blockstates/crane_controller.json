@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "factorycrane:block/crane_controller"
+    },
+    "facing=east": {
+      "model": "factorycrane:block/crane_controller",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "factorycrane:block/crane_controller",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "factorycrane:block/crane_controller",
+      "y": 270
+    }
+  }
+}

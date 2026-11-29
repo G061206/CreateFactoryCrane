@@ -1,0 +1,30 @@
+modLoader="javafml"
+loaderVersion="[4,)"
+license="All Rights Reserved"
+
+[[mods]]
+modId="factorycrane"
+version="${mod_version}"
+displayName="Create: Factory Crane"
+description="Overhead cranes for Create factories."
+
+[[dependencies.factorycrane]]
+modId="minecraft"
+type="required"
+versionRange="[1.21.1,1.21.2)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.factorycrane]]
+modId="neoforge"
+type="required"
+versionRange="[${neo_version},21.2)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.factorycrane]]
+modId="create"
+type="required"
+versionRange="[${create_version},6.1)"
+ordering="AFTER"
+side="BOTH"

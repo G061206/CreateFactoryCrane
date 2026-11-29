@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "#minecraft:logs",
+    "minecraft:stone",
+    "minecraft:cobblestone",
+    "minecraft:iron_block",
+    "minecraft:copper_block",
+    "minecraft:andesite",
+    "minecraft:oak_planks"
+  ]
+}

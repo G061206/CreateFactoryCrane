@@ -1,0 +1,10 @@
+{
+  "multipart": [
+    {"when":{"facing":"east|west"},"apply":{"model":"factorycrane:block/crane/truck_on_bridge"}},
+    {"when":{"facing":"north|south"},"apply":{"model":"factorycrane:block/crane/truck_on_bridge","y":90}},
+    {"when":{"facing":"east"},"apply":{"model":"factorycrane:block/crane/half_bridge"}},
+    {"when":{"facing":"south"},"apply":{"model":"factorycrane:block/crane/half_bridge","y":90}},
+    {"when":{"facing":"west"},"apply":{"model":"factorycrane:block/crane/half_bridge","y":180}},
+    {"when":{"facing":"north"},"apply":{"model":"factorycrane:block/crane/half_bridge","y":270}}
+  ]
+}

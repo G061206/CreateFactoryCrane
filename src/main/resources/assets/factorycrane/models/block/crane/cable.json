@@ -1,0 +1,22 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "create:block/pulley_rope",
+    "rope": "create:block/pulley_rope"
+  },
+  "elements": [
+    {
+      "name": "Braided rope",
+      "from": [6.6, 0, 6.6],
+      "to": [9.4, 16, 9.4],
+      "faces": {
+        "north": {"texture": "#rope", "uv": [0, 0, 4, 16]},
+        "south": {"texture": "#rope", "uv": [0, 0, 4, 16]},
+        "west": {"texture": "#rope", "uv": [0, 0, 4, 16]},
+        "east": {"texture": "#rope", "uv": [0, 0, 4, 16]},
+        "up": {"texture": "#rope", "uv": [2, 2, 4.800000000000001, 4.800000000000001]},
+        "down": {"texture": "#rope", "uv": [2, 2, 4.800000000000001, 4.800000000000001]}
+      }
+    }
+  ]
+}

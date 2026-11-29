@@ -1,0 +1,44 @@
+plugins {
+    id 'java'
+    id 'net.neoforged.moddev' version '2.0.107'
+}
+
+group = 'dev.factorycrane'
+version = mod_version
+base { archivesName = 'create-factory-crane' }
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+def createProfile = file('../.minecraft/versions/Create6.0')
+def createJar = new File(createProfile, "mods/create-${minecraft_version}-${create_version}-local.jar")
+def createCompileLibraries = layout.buildDirectory.dir('create-compile-libraries')
+def unpackCreateLibraries = tasks.register('unpackCreateLibraries', Sync) {
+    from({ zipTree(createJar) }) {
+        include 'META-INF/jarjar/*.jar'
+        eachFile { path = name }
+        includeEmptyDirs = false
+    }
+    into createCompileLibraries
+}
+dependencies {
+    implementation files(createJar)
+    compileOnly files(fileTree(createCompileLibraries) { include '*.jar' }).builtBy(unpackCreateLibraries)
+}
+
+neoForge {
+    version = neo_version
+    runs {
+        client { client() }
+        server { server(); programArgument '--nogui' }
+    }
+    mods {
+        factorycrane { sourceSet sourceSets.main }
+    }
+}
+
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+tasks.named('processResources') {
+    inputs.properties(mod_version: mod_version, neo_version: neo_version, create_version: create_version)
+    filesMatching('META-INF/neoforge.mods.toml') {
+        expand(mod_version: mod_version, neo_version: neo_version, create_version: create_version)
+    }
+}

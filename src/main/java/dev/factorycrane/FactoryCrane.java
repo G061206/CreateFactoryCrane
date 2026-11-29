@@ -1,0 +1,73 @@
+package dev.factorycrane;
+
+import com.simibubi.create.api.contraption.ContraptionType;
+import com.simibubi.create.api.registry.CreateRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.material.PushReaction;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
+import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.registries.DeferredBlock;
+import net.neoforged.neoforge.registries.DeferredItem;
+import net.neoforged.neoforge.registries.DeferredHolder;
+
+@Mod(FactoryCrane.ID)
+public final class FactoryCrane {
+    public static final String ID = "factorycrane";
+    private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(ID);
+    private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(ID);
+    private static final DeferredRegister<BlockEntityType<?>> ENTITIES =
+        DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, ID);
+    private static final DeferredRegister<CreativeModeTab> TABS =
+        DeferredRegister.create(Registries.CREATIVE_MODE_TAB, ID);
+    private static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(Registries.MENU, ID);
+    private static final DeferredRegister<ContraptionType> CONTRAPTIONS = DeferredRegister.create(CreateRegistries.CONTRAPTION_TYPE, ID);
+    static final DeferredHolder<ContraptionType, ContraptionType> BRIDGE_TYPE = CONTRAPTIONS.register("bridge",
+        () -> new ContraptionType(BridgeContraption::new));
+    static final DeferredBlock<BridgeEndBlock> BRIDGE_END = BLOCKS.registerBlock("bridge_end", BridgeEndBlock::new,
+        BlockBehaviour.Properties.of().strength(3).noOcclusion());
+    public static final DeferredHolder<MenuType<?>, MenuType<CraneMenu>> CRANE_MENU = MENUS.register("crane_controller",
+        () -> IMenuTypeExtension.create((id, inventory, data) -> new CraneMenu(id, inventory, data.readBlockPos())));
+
+    public static final DeferredBlock<RunwayRailBlock> RAIL = BLOCKS.registerBlock("runway_rail", RunwayRailBlock::new,
+        BlockBehaviour.Properties.of().strength(3.0f).noOcclusion());
+    public static final DeferredBlock<CraneControllerBlock> CONTROLLER = BLOCKS.registerBlock("crane_controller", CraneControllerBlock::new,
+        BlockBehaviour.Properties.of().strength(3.5f).noOcclusion().pushReaction(PushReaction.BLOCK));
+    public static final DeferredItem<CraneConsoleItem> CONSOLE = ITEMS.registerItem("crane_console", CraneConsoleItem::new,
+        new Item.Properties().stacksTo(1));
+    static final DeferredItem<PackedStructureItem> PACKED_STRUCTURE = ITEMS.registerItem("packed_structure", PackedStructureItem::new,
+        new Item.Properties().stacksTo(1));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CraneControllerEntity>> CRANE = ENTITIES.register("crane_controller",
+        () -> BlockEntityType.Builder.of(CraneControllerEntity::new, CONTROLLER.get()).build(null));
+
+    static {
+        ITEMS.registerSimpleBlockItem(RAIL);
+        ITEMS.registerSimpleBlockItem(CONTROLLER);
+        TABS.register("factory_crane", () -> CreativeModeTab.builder()
+            .title(Component.translatable("itemGroup.factorycrane.factory_crane"))
+            .icon(() -> new ItemStack(CONSOLE.get()))
+            .displayItems((parameters, output) -> {
+                output.accept(CONTROLLER.get());
+                output.accept(RAIL.get());
+                output.accept(CONSOLE.get());
+            })
+            .build());
+    }
+
+    public FactoryCrane(IEventBus bus) {
+        BLOCKS.register(bus);
+        ITEMS.register(bus);
+        ENTITIES.register(bus);
+        MENUS.register(bus);
+        CONTRAPTIONS.register(bus);
+        TABS.register(bus);
+    }
+}

@@ -1,0 +1,271 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "create:block/industrial_iron_block",
+    "girder": "create:block/girder",
+    "copper": "create:block/copper_underside",
+    "brass": "create:block/brass_block"
+  },
+  "elements": [
+    {
+      "name": "Saddle beam",
+      "from": [2, 9, 0],
+      "to": [14, 14, 16],
+      "faces": {
+        "north": {"texture": "#girder", "uv": [8, 1, 12, 3]},
+        "south": {"texture": "#girder", "uv": [8, 1, 12, 3]},
+        "west": {"texture": "#girder", "uv": [0, 5, 8, 9]},
+        "east": {"texture": "#girder", "uv": [0, 5, 8, 9]},
+        "up": {"texture": "#girder", "uv": [8, 0, 16, 4], "rotation": 90},
+        "down": {"texture": "#girder", "uv": [8, 0, 16, 4], "rotation": 90}
+      }
+    },
+    {
+      "name": "Lower buffer",
+      "from": [3, 6, 1],
+      "to": [13, 9, 15],
+      "faces": {
+        "north": {"texture": "#copper", "uv": [2, 2, 12, 5]},
+        "south": {"texture": "#copper", "uv": [2, 2, 12, 5]},
+        "west": {"texture": "#copper", "uv": [2, 2, 16, 5]},
+        "east": {"texture": "#copper", "uv": [2, 2, 16, 5]},
+        "up": {"texture": "#copper", "uv": [2, 2, 12, 16]},
+        "down": {"texture": "#copper", "uv": [2, 2, 12, 16]}
+      }
+    },
+    {
+      "name": "Outer bearing cheek",
+      "from": [1.625, 13.5, 0.625],
+      "to": [2.875, 21.5, 15.375],
+      "faces": {
+        "north": {"texture": "#brass", "uv": [2, 2, 3.25, 10.0]},
+        "south": {"texture": "#brass", "uv": [2, 2, 3.25, 10.0]},
+        "west": {"texture": "#brass", "uv": [2, 2, 16, 10.0]},
+        "east": {"texture": "#brass", "uv": [2, 2, 16, 10.0]},
+        "up": {"texture": "#brass", "uv": [2, 2, 3.25, 16]},
+        "down": {"texture": "#brass", "uv": [2, 2, 3.25, 16]}
+      }
+    },
+    {
+      "name": "Wheel tread",
+      "from": [3.125, 19.5, 2.875],
+      "to": [5.75, 20.25, 5.125],
+      "faces": {
+        "north": {"texture": "#copper", "uv": [2, 2, 4.625, 2.75]},
+        "south": {"texture": "#copper", "uv": [2, 2, 4.625, 2.75]},
+        "west": {"texture": "#copper", "uv": [2, 2, 4.25, 2.75]},
+        "east": {"texture": "#copper", "uv": [2, 2, 4.25, 2.75]},
+        "up": {"texture": "#copper", "uv": [2, 2, 4.625, 4.25]},
+        "down": {"texture": "#copper", "uv": [2, 2, 4.625, 4.25]}
+      }
+    },
+    {
+      "name": "Wheel body",
+      "from": [3.125, 20.25, 2.125],
+      "to": [5.75, 22.5, 5.875],
+      "faces": {
+        "north": {"texture": "#copper", "uv": [2, 2, 4.625, 4.25]},
+        "south": {"texture": "#copper", "uv": [2, 2, 4.625, 4.25]},
+        "west": {"texture": "#copper", "uv": [2, 2, 5.75, 4.25]},
+        "east": {"texture": "#copper", "uv": [2, 2, 5.75, 4.25]},
+        "up": {"texture": "#copper", "uv": [2, 2, 4.625, 5.75]},
+        "down": {"texture": "#copper", "uv": [2, 2, 4.625, 5.75]}
+      }
+    },
+    {
+      "name": "Wheel crown",
+      "from": [3.125, 22.5, 2.875],
+      "to": [5.75, 23.25, 5.125],
+      "faces": {
+        "north": {"texture": "#copper", "uv": [2, 2, 4.625, 2.75]},
+        "south": {"texture": "#copper", "uv": [2, 2, 4.625, 2.75]},
+        "west": {"texture": "#copper", "uv": [2, 2, 4.25, 2.75]},
+        "east": {"texture": "#copper", "uv": [2, 2, 4.25, 2.75]},
+        "up": {"texture": "#copper", "uv": [2, 2, 4.625, 4.25]},
+        "down": {"texture": "#copper", "uv": [2, 2, 4.625, 4.25]}
+      }
+    },
+    {
+      "name": "Axle bearing",
+      "from": [1.125, 20.625, 3.25],
+      "to": [5.5, 22.125, 4.75],
+      "faces": {
+        "north": {"texture": "#brass", "uv": [2, 2, 6.375, 3.5]},
+        "south": {"texture": "#brass", "uv": [2, 2, 6.375, 3.5]},
+        "west": {"texture": "#brass", "uv": [2, 2, 3.5, 3.5]},
+        "east": {"texture": "#brass", "uv": [2, 2, 3.5, 3.5]},
+        "up": {"texture": "#brass", "uv": [2, 2, 6.375, 3.5]},
+        "down": {"texture": "#brass", "uv": [2, 2, 6.375, 3.5]}
+      }
+    },
+    {
+      "name": "Wheel tread",
+      "from": [3.125, 19.5, 10.875],
+      "to": [5.75, 20.25, 13.125],
+      "faces": {
+        "north": {"texture": "#copper", "uv": [2, 2, 4.625, 2.75]},
+        "south": {"texture": "#copper", "uv": [2, 2, 4.625, 2.75]},
+        "west": {"texture": "#copper", "uv": [2, 2, 4.25, 2.75]},
+        "east": {"texture": "#copper", "uv": [2, 2, 4.25, 2.75]},
+        "up": {"texture": "#copper", "uv": [2, 2, 4.625, 4.25]},
+        "down": {"texture": "#copper", "uv": [2, 2, 4.625, 4.25]}
+      }
+    },
+    {
+      "name": "Wheel body",
+      "from": [3.125, 20.25, 10.125],
+      "to": [5.75, 22.5, 13.875],
+      "faces": {
+        "north": {"texture": "#copper", "uv": [2, 2, 4.625, 4.25]},
+        "south": {"texture": "#copper", "uv": [2, 2, 4.625, 4.25]},
+        "west": {"texture": "#copper", "uv": [2, 2, 5.75, 4.25]},
+        "east": {"texture": "#copper", "uv": [2, 2, 5.75, 4.25]},
+        "up": {"texture": "#copper", "uv": [2, 2, 4.625, 5.75]},
+        "down": {"texture": "#copper", "uv": [2, 2, 4.625, 5.75]}
+      }
+    },
+    {
+      "name": "Wheel crown",
+      "from": [3.125, 22.5, 10.875],
+      "to": [5.75, 23.25, 13.125],
+      "faces": {
+        "north": {"texture": "#copper", "uv": [2, 2, 4.625, 2.75]},
+        "south": {"texture": "#copper", "uv": [2, 2, 4.625, 2.75]},
+        "west": {"texture": "#copper", "uv": [2, 2, 4.25, 2.75]},
+        "east": {"texture": "#copper", "uv": [2, 2, 4.25, 2.75]},
+        "up": {"texture": "#copper", "uv": [2, 2, 4.625, 4.25]},
+        "down": {"texture": "#copper", "uv": [2, 2, 4.625, 4.25]}
+      }
+    },
+    {
+      "name": "Axle bearing",
+      "from": [1.125, 20.625, 11.25],
+      "to": [5.5, 22.125, 12.75],
+      "faces": {
+        "north": {"texture": "#brass", "uv": [2, 2, 6.375, 3.5]},
+        "south": {"texture": "#brass", "uv": [2, 2, 6.375, 3.5]},
+        "west": {"texture": "#brass", "uv": [2, 2, 3.5, 3.5]},
+        "east": {"texture": "#brass", "uv": [2, 2, 3.5, 3.5]},
+        "up": {"texture": "#brass", "uv": [2, 2, 6.375, 3.5]},
+        "down": {"texture": "#brass", "uv": [2, 2, 6.375, 3.5]}
+      }
+    },
+    {
+      "name": "Outer bearing cheek",
+      "from": [13.125, 13.5, 0.625],
+      "to": [14.375, 21.5, 15.375],
+      "faces": {
+        "north": {"texture": "#brass", "uv": [2, 2, 3.25, 10.0]},
+        "south": {"texture": "#brass", "uv": [2, 2, 3.25, 10.0]},
+        "west": {"texture": "#brass", "uv": [2, 2, 16, 10.0]},
+        "east": {"texture": "#brass", "uv": [2, 2, 16, 10.0]},
+        "up": {"texture": "#brass", "uv": [2, 2, 3.25, 16]},
+        "down": {"texture": "#brass", "uv": [2, 2, 3.25, 16]}
+      }
+    },
+    {
+      "name": "Wheel tread",
+      "from": [10.25, 19.5, 2.875],
+      "to": [12.875, 20.25, 5.125],
+      "faces": {
+        "north": {"texture": "#copper", "uv": [2, 2, 4.625, 2.75]},
+        "south": {"texture": "#copper", "uv": [2, 2, 4.625, 2.75]},
+        "west": {"texture": "#copper", "uv": [2, 2, 4.25, 2.75]},
+        "east": {"texture": "#copper", "uv": [2, 2, 4.25, 2.75]},
+        "up": {"texture": "#copper", "uv": [2, 2, 4.625, 4.25]},
+        "down": {"texture": "#copper", "uv": [2, 2, 4.625, 4.25]}
+      }
+    },
+    {
+      "name": "Wheel body",
+      "from": [10.25, 20.25, 2.125],
+      "to": [12.875, 22.5, 5.875],
+      "faces": {
+        "north": {"texture": "#copper", "uv": [2, 2, 4.625, 4.25]},
+        "south": {"texture": "#copper", "uv": [2, 2, 4.625, 4.25]},
+        "west": {"texture": "#copper", "uv": [2, 2, 5.75, 4.25]},
+        "east": {"texture": "#copper", "uv": [2, 2, 5.75, 4.25]},
+        "up": {"texture": "#copper", "uv": [2, 2, 4.625, 5.75]},
+        "down": {"texture": "#copper", "uv": [2, 2, 4.625, 5.75]}
+      }
+    },
+    {
+      "name": "Wheel crown",
+      "from": [10.25, 22.5, 2.875],
+      "to": [12.875, 23.25, 5.125],
+      "faces": {
+        "north": {"texture": "#copper", "uv": [2, 2, 4.625, 2.75]},
+        "south": {"texture": "#copper", "uv": [2, 2, 4.625, 2.75]},
+        "west": {"texture": "#copper", "uv": [2, 2, 4.25, 2.75]},
+        "east": {"texture": "#copper", "uv": [2, 2, 4.25, 2.75]},
+        "up": {"texture": "#copper", "uv": [2, 2, 4.625, 4.25]},
+        "down": {"texture": "#copper", "uv": [2, 2, 4.625, 4.25]}
+      }
+    },
+    {
+      "name": "Axle bearing",
+      "from": [10.5, 20.625, 3.25],
+      "to": [14.875, 22.125, 4.75],
+      "faces": {
+        "north": {"texture": "#brass", "uv": [2, 2, 6.375, 3.5]},
+        "south": {"texture": "#brass", "uv": [2, 2, 6.375, 3.5]},
+        "west": {"texture": "#brass", "uv": [2, 2, 3.5, 3.5]},
+        "east": {"texture": "#brass", "uv": [2, 2, 3.5, 3.5]},
+        "up": {"texture": "#brass", "uv": [2, 2, 6.375, 3.5]},
+        "down": {"texture": "#brass", "uv": [2, 2, 6.375, 3.5]}
+      }
+    },
+    {
+      "name": "Wheel tread",
+      "from": [10.25, 19.5, 10.875],
+      "to": [12.875, 20.25, 13.125],
+      "faces": {
+        "north": {"texture": "#copper", "uv": [2, 2, 4.625, 2.75]},
+        "south": {"texture": "#copper", "uv": [2, 2, 4.625, 2.75]},
+        "west": {"texture": "#copper", "uv": [2, 2, 4.25, 2.75]},
+        "east": {"texture": "#copper", "uv": [2, 2, 4.25, 2.75]},
+        "up": {"texture": "#copper", "uv": [2, 2, 4.625, 4.25]},
+        "down": {"texture": "#copper", "uv": [2, 2, 4.625, 4.25]}
+      }
+    },
+    {
+      "name": "Wheel body",
+      "from": [10.25, 20.25, 10.125],
+      "to": [12.875, 22.5, 13.875],
+      "faces": {
+        "north": {"texture": "#copper", "uv": [2, 2, 4.625, 4.25]},
+        "south": {"texture": "#copper", "uv": [2, 2, 4.625, 4.25]},
+        "west": {"texture": "#copper", "uv": [2, 2, 5.75, 4.25]},
+        "east": {"texture": "#copper", "uv": [2, 2, 5.75, 4.25]},
+        "up": {"texture": "#copper", "uv": [2, 2, 4.625, 5.75]},
+        "down": {"texture": "#copper", "uv": [2, 2, 4.625, 5.75]}
+      }
+    },
+    {
+      "name": "Wheel crown",
+      "from": [10.25, 22.5, 10.875],
+      "to": [12.875, 23.25, 13.125],
+      "faces": {
+        "north": {"texture": "#copper", "uv": [2, 2, 4.625, 2.75]},
+        "south": {"texture": "#copper", "uv": [2, 2, 4.625, 2.75]},
+        "west": {"texture": "#copper", "uv": [2, 2, 4.25, 2.75]},
+        "east": {"texture": "#copper", "uv": [2, 2, 4.25, 2.75]},
+        "up": {"texture": "#copper", "uv": [2, 2, 4.625, 4.25]},
+        "down": {"texture": "#copper", "uv": [2, 2, 4.625, 4.25]}
+      }
+    },
+    {
+      "name": "Axle bearing",
+      "from": [10.5, 20.625, 11.25],
+      "to": [14.875, 22.125, 12.75],
+      "faces": {
+        "north": {"texture": "#brass", "uv": [2, 2, 6.375, 3.5]},
+        "south": {"texture": "#brass", "uv": [2, 2, 6.375, 3.5]},
+        "west": {"texture": "#brass", "uv": [2, 2, 3.5, 3.5]},
+        "east": {"texture": "#brass", "uv": [2, 2, 3.5, 3.5]},
+        "up": {"texture": "#brass", "uv": [2, 2, 6.375, 3.5]},
+        "down": {"texture": "#brass", "uv": [2, 2, 6.375, 3.5]}
+      }
+    }
+  ]
+}

@@ -1,0 +1,109 @@
+package dev.factorycrane;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.Container;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.context.UseOnContext;
+
+final class CraneConsoleItem extends Item {
+    CraneConsoleItem(Properties properties) {
+        super(properties);
+    }
+
+    @Override
+    public InteractionResult onItemUseFirst(ItemStack stack, UseOnContext context) {
+        // Selection on a top face takes priority over the cargo block's own interaction.
+        if (stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).contains("OppositeRail")
+            && (context.getClickedFace() == Direction.UP || context.getLevel().getBlockEntity(context.getClickedPos()) instanceof Container))
+            return useOn(context);
+        return InteractionResult.PASS;
+    }
+
+    @Override
+    public InteractionResult useOn(UseOnContext context) {
+        Player player = context.getPlayer();
+        if (player == null || !player.mayBuild()) return InteractionResult.PASS;
+        if (!(context.getLevel() instanceof ServerLevel level)) return InteractionResult.SUCCESS;
+
+        BlockPos pos = context.getClickedPos();
+        var stack = context.getItemInHand();
+        var data = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
+        String dimension = level.dimension().location().toString();
+        if (level.getBlockEntity(pos) instanceof CraneControllerEntity) {
+            var binding = new CompoundTag();
+            binding.putLong("Controller", pos.asLong());
+            binding.putString("Dimension", dimension);
+            CustomData.set(DataComponents.CUSTOM_DATA, stack, binding);
+            message(player, "select_rail");
+            return InteractionResult.CONSUME;
+        }
+
+        BlockPos base = BlockPos.of(data.getLong("Controller"));
+        if (!data.contains("Controller", Tag.TAG_LONG) || !data.getString("Dimension").equals(dimension)
+            || !level.hasChunkAt(base) || !(level.getBlockEntity(base) instanceof CraneControllerEntity crane)) {
+            message(player, "select_controller");
+            return InteractionResult.CONSUME;
+        }
+
+        if (!data.contains("OppositeRail", Tag.TAG_LONG)) {
+            var error = crane.assemble(level, pos);
+            if (error != null) {
+                player.displayClientMessage(error, true);
+            } else {
+                data.putLong("OppositeRail", pos.asLong());
+                data.remove("Pickup");
+                data.remove("RouteSaved");
+                CustomData.set(DataComponents.CUSTOM_DATA, stack, data);
+                message(player, "select_pickup");
+            }
+            return InteractionResult.CONSUME;
+        }
+
+        if (context.getClickedFace() != Direction.UP) {
+            message(player, "select_top");
+            return InteractionResult.CONSUME;
+        }
+        BlockPos oppositeRail = BlockPos.of(data.getLong("OppositeRail"));
+        var runway = crane.findRunway(level, oppositeRail);
+        if (runway == null || (crane.visualRunway() != null && !runway.equals(crane.visualRunway()))) {
+            data.remove("OppositeRail");
+            data.remove("Pickup");
+            data.remove("RouteSaved");
+            CustomData.set(DataComponents.CUSTOM_DATA, stack, data);
+            message(player, "rail_invalid");
+            return InteractionResult.CONSUME;
+        }
+        if (!data.contains("Pickup", Tag.TAG_LONG)) {
+            if (runway.containsCargo(pos) && CraneControllerEntity.canLift(level, pos)) {
+                data.putLong("Pickup", pos.asLong());
+                data.putBoolean("RouteSaved", false);
+                CustomData.set(DataComponents.CUSTOM_DATA, stack, data);
+                message(player, "select_dropoff");
+            } else {
+                message(player, "pickup_invalid");
+            }
+        } else {
+            var result = crane.program(level, oppositeRail, BlockPos.of(data.getLong("Pickup")), pos.above());
+            if (pos.equals(crane.landingSupport()) && BlockPos.of(data.getLong("Pickup")).equals(crane.pickupPoint())) {
+                data.putBoolean("RouteSaved", true);
+                CustomData.set(DataComponents.CUSTOM_DATA, stack, data);
+            }
+            player.displayClientMessage(result, true);
+        }
+        return InteractionResult.CONSUME;
+    }
+
+    private static void message(Player player, String key) {
+        player.displayClientMessage(Component.translatable("message.factorycrane." + key), true);
+    }
+}
