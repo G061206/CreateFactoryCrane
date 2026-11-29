@@ -94,7 +94,8 @@ final class CraneControllerBlock extends KineticBlock implements IBE<CraneContro
     @Override
     protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
                                                Player player, InteractionHand hand, BlockHitResult hit) {
-        return stack.isEmpty() ? ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION
+        return stack.isEmpty() && !player.getOffhandItem().is(FactoryCrane.CONSOLE.get())
+            ? ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION
             : ItemInteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION;
     }
 

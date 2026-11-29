@@ -9,6 +9,8 @@
   "message.factorycrane.drain_structure": "Drain all fluid from the glued structure before lifting it.",
   "message.factorycrane.unpack_space": "Clear enough space above the support to unpack the glued structure.",
   "message.factorycrane.select_controller": "Use the console on a crane controller first.",
+  "message.factorycrane.controller_selected": "Selected controller at %1$s. %2$s",
+  "message.factorycrane.select_new_pickup": "Right-click the top of the cargo to set a new route.",
   "itemGroup.factorycrane.factory_crane": "Factory Crane",
   "message.factorycrane.select_rail": "Select the first rail on the opposite side, level with and directly across from the controller.",
   "message.factorycrane.rail_invalid": "Choose a parallel rail 2–64 blocks directly across at the same height, measured center to center. The shaft must face away from the adjoining rail or sideways.",

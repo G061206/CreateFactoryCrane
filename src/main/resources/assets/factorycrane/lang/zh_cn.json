@@ -9,6 +9,8 @@
   "message.factorycrane.drain_structure": "请先排干胶合结构中所有含液方块，再起吊。",
   "message.factorycrane.unpack_space": "底座上方空间不足，无法展开胶合结构。",
   "message.factorycrane.select_controller": "先用操作盒右键天车控制器。",
+  "message.factorycrane.controller_selected": "已选中控制器（%1$s）。%2$s",
+  "message.factorycrane.select_new_pickup": "右键货物顶面可设置新路线。",
   "itemGroup.factorycrane.factory_crane": "工厂天车",
   "message.factorycrane.select_rail": "请选择正对控制器、与它等高的对侧首段导轨。",
   "message.factorycrane.rail_invalid": "请选正对控制器的等高平行导轨，两轨中心相距 2–64 格。动力轴须避开连接本侧导轨的一面。",

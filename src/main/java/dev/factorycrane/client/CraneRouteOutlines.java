@@ -18,14 +18,14 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 
 @EventBusSubscriber(modid = FactoryCrane.ID, value = Dist.CLIENT)
 public final class CraneRouteOutlines {
-    private enum Point { PICKUP, DROPOFF }
+    private enum Point { CONTROLLER, PICKUP, DROPOFF }
 
     @SubscribeEvent
     public static void tick(ClientTickEvent.Post event) {
         var client = Minecraft.getInstance();
         var player = client.player;
         var level = client.level;
-        BlockPos pickup = null, dropoff = null;
+        BlockPos selected = null, pickup = null, dropoff = null;
         if (player != null && level != null) {
             var stack = player.getMainHandItem().is(FactoryCrane.CONSOLE.get()) ? player.getMainHandItem() : player.getOffhandItem();
             if (stack.is(FactoryCrane.CONSOLE.get())) {
@@ -33,6 +33,7 @@ public final class CraneRouteOutlines {
                 var controller = BlockPos.of(data.getLong("Controller"));
                 if (data.contains("Controller", Tag.TAG_LONG) && level.dimension().location().toString().equals(data.getString("Dimension"))
                     && level.hasChunkAt(controller) && level.getBlockEntity(controller) instanceof CraneControllerEntity crane) {
+                    selected = controller;
                     if (data.getBoolean("RouteSaved") || !data.contains("OppositeRail")) {
                         pickup = crane.pickupPoint();
                         dropoff = crane.landingSupport();
@@ -44,6 +45,7 @@ public final class CraneRouteOutlines {
                 }
             }
         }
+        outline(level, Point.CONTROLLER, selected, 0x84e36b);
         outline(level, Point.PICKUP, pickup, Mode.TAKE.getColor());
         outline(level, Point.DROPOFF, dropoff, Mode.DEPOSIT.getColor());
     }
