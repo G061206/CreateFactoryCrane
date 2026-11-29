@@ -153,7 +153,7 @@ final class CraneScreen extends AbstractContainerScreen<CraneMenu> {
             railScanTick = minecraft.level.getGameTime();
         }
         previewRunway = runway;
-        start.active = runway != null && editable;
+        start.active = editable && crane.pickupPoint() != null && !crane.isWorking();
         if (runway == null) {
             var hint = Component.translatable("gui.factorycrane.assemble");
             var lines = font.split(hint, right - left - 12);

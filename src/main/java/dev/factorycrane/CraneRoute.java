@@ -20,7 +20,9 @@ record CraneRoute(CraneRunway runway, BlockPos pickup, BlockPos landingCell, int
         if (current.getY() < runway.base().getY() - 2 && (dx != 0 || dz != 0)) {
             return current.atY(runway.base().getY() - 2);
         }
-        if (runway.forward().getAxis() == Direction.Axis.Z && dz != 0)
+        // Reverse the horizontal leg order so the empty hook retraces the cleared route.
+        boolean zFirst = (runway.forward().getAxis() == Direction.Axis.Z) != returning;
+        if (zFirst && dz != 0)
             return new BlockPos(current.getX(), current.getY(), target.getZ());
         if (dx != 0) return new BlockPos(target.getX(), current.getY(), current.getZ());
         if (dz != 0) return new BlockPos(current.getX(), current.getY(), target.getZ());

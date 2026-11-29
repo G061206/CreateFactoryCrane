@@ -36,6 +36,13 @@ neoForge {
 }
 
 tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+def returnRouteTest = tasks.register('returnRouteTest', JavaExec) {
+    dependsOn testClasses
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'dev.factorycrane.ReturnRouteTest'
+    javaLauncher = javaToolchains.launcherFor(java.toolchain)
+}
+tasks.named('check') { dependsOn returnRouteTest }
 tasks.named('processResources') {
     inputs.properties(mod_version: mod_version, neo_version: neo_version, create_version: create_version)
     filesMatching('META-INF/neoforge.mods.toml') {

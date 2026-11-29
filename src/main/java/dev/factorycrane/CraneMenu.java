@@ -45,8 +45,9 @@ public final class CraneMenu extends AbstractContainerMenu {
             return true;
         }
         if (button != START_TRIP) return false;
+        boolean wasIdle = !crane.isWorking();
         var result = crane.requestTrip(level);
-        serverPlayer.closeContainer();
+        if (wasIdle && crane.isWorking()) serverPlayer.closeContainer();
         player.displayClientMessage(result, true);
         return true;
     }

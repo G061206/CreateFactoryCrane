@@ -110,6 +110,8 @@ public final class CraneControllerEntity extends KineticBlockEntity implements I
             && isRail(level, runway.at(last + 1, runway.span()), axis)) {
             last++;
         }
+        if (!BridgeContraption.beamClear(level, runway, last * .5, last * .5))
+            return Component.translatable("message.factorycrane.guideway_invalid", runway.at(last / 2, 0).toShortString());
         if (route != null && !runway.equals(route.runway())) {
             route = null;
             position = null;
@@ -130,10 +132,11 @@ public final class CraneControllerEntity extends KineticBlockEntity implements I
             return message("route_invalid");
         }
         var load = inspectPickup(level, pickup, false);
-        if (load == null) return message("pickup_invalid");
+        var error = pickupError(load);
+        if (error != null) return error;
         int end = Math.max(runway.lengthAt(pickup), runway.lengthAt(dropoff));
         for (int along = 0; along <= end; along++) {
-            if (!hasGuideway(level, runway, along)) {
+            if (!hasGuideway(level, runway, Math.max(0, along - 1), along)) {
                 return Component.translatable("message.factorycrane.guideway_invalid",
                     runway.at(along, 0).toShortString());
             }
@@ -157,9 +160,10 @@ public final class CraneControllerEntity extends KineticBlockEntity implements I
         if (!isClear(level, route.landingCell())) return message("dropoff_busy");
         if (getSpeed() == 0) return Component.translatable("message.factorycrane.no_power",
             Component.translatable("direction.factorycrane." + shaftFace().getName()));
-        var load = level.getBlockState(route.pickup());
         var pickup = inspectPickup(level, route.pickup(), true);
-        if (pickup == null) return message("pickup_invalid");
+        var error = pickupError(pickup);
+        if (error != null) return error;
+        var load = level.getBlockState(route.pickup());
         var shape = pickup.shape();
         var trip = new CraneRoute(route.runway(), route.pickup(), route.landingCell(), shape == null ? 1 : 1 - shape.min().getY());
         if (!pickup.fits(level, trip)) return pickup.spaceError();
@@ -321,7 +325,8 @@ public final class CraneControllerEntity extends KineticBlockEntity implements I
         boolean canMoveTo(BlockPos hook, boolean allowOccupiedCargoCell) {
             int along = runway.lengthAt(hook);
             if (along != checkedAlong) {
-                if (!hasGuideway(level, runway, along)) return false;
+                int from = checkedAlong == Integer.MIN_VALUE ? along : checkedAlong;
+                if (!hasGuideway(level, runway, from, along)) return false;
                 checkedAlong = along;
             }
             if (shape != null && !shape.clear(level, hook, source)) return false;
@@ -335,7 +340,7 @@ public final class CraneControllerEntity extends KineticBlockEntity implements I
         }
     }
 
-    private boolean hasGuideway(ServerLevel level, CraneRunway runway, int along) {
+    private boolean hasGuideway(ServerLevel level, CraneRunway runway, int from, int along) {
         Direction.Axis axis = runway.forward().getAxis();
         if (shaftFace() == runway.forward() || along < 0 || along >= CraneRunway.RANGE
             || (along != 0 && !isRail(level, runway.at(along, 0), axis))
@@ -348,7 +353,7 @@ public final class CraneControllerEntity extends KineticBlockEntity implements I
         for (int i = 0; i <= width; i++, cell.move(cross)) {
             if (!isClear(level, cell)) return false;
         }
-        return true;
+        return BridgeContraption.beamClear(level, runway, from, along);
     }
 
     private static boolean isRail(ServerLevel level, BlockPos pos, Direction.Axis axis) {
@@ -357,8 +362,16 @@ public final class CraneControllerEntity extends KineticBlockEntity implements I
         return state.is(FactoryCrane.RAIL.get()) && state.getValue(RunwayRailBlock.AXIS) == axis;
     }
 
-    static boolean canLift(ServerLevel level, BlockPos pos) {
-        return inspectPickup(level, pos, false) != null;
+    static Component pickupError(ServerLevel level, BlockPos pos) {
+        return pickupError(inspectPickup(level, pos, false));
+    }
+
+    private static Component pickupError(Pickup pickup) {
+        if (pickup == null) return message("pickup_invalid");
+        if (pickup.shape() instanceof GluedCargo glued
+            && glued.blocks().values().stream().anyMatch(state -> !state.getFluidState().isEmpty()))
+            return message("drain_structure");
+        return null;
     }
 
     private record Pickup(CargoShape shape) {

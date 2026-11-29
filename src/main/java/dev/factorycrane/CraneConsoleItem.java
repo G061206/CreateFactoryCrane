@@ -84,13 +84,15 @@ final class CraneConsoleItem extends Item {
             return InteractionResult.CONSUME;
         }
         if (!data.contains("Pickup", Tag.TAG_LONG)) {
-            if (runway.containsCargo(pos) && CraneControllerEntity.canLift(level, pos)) {
+            var error = runway.containsCargo(pos) ? CraneControllerEntity.pickupError(level, pos)
+                : Component.translatable("message.factorycrane.pickup_invalid");
+            if (error == null) {
                 data.putLong("Pickup", pos.asLong());
                 data.putBoolean("RouteSaved", false);
                 CustomData.set(DataComponents.CUSTOM_DATA, stack, data);
                 message(player, "select_dropoff");
             } else {
-                message(player, "pickup_invalid");
+                player.displayClientMessage(error, true);
             }
         } else {
             var result = crane.program(level, oppositeRail, BlockPos.of(data.getLong("Pickup")), pos.above());

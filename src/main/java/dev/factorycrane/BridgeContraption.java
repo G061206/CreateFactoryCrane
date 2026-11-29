@@ -13,6 +13,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 public final class BridgeContraption extends TranslatingContraption {
+    private static final double RAIL_OFFSET_Y = -.5;
     @Override public ContraptionType getType() { return FactoryCrane.BRIDGE_TYPE.get(); }
 
     public static Direction across(CraneRunway runway) {
@@ -23,7 +24,21 @@ public final class BridgeContraption extends TranslatingContraption {
     public static Vec3 origin(CraneRunway runway, Vec3 hook) {
         var base = runway.base();
         boolean runsAlongX = runway.forward().getAxis() == Direction.Axis.X;
-        return new Vec3(runsAlongX ? hook.x : base.getX(), base.getY() - .5, runsAlongX ? base.getZ() : hook.z);
+        return new Vec3(runsAlongX ? hook.x : base.getX(), base.getY() + RAIL_OFFSET_Y, runsAlongX ? base.getZ() : hook.z);
+    }
+
+    // Inner segments fill the span between the trucks. The trucks themselves straddle the guide rails.
+    static boolean beamClear(Level level, CraneRunway runway, double from, double to) {
+        var cross = across(runway);
+        var forward = runway.forward();
+        int span = Math.abs(runway.span());
+        BlockPos first = runway.base().relative(cross);
+        var segment = segment(cross, 1, span).getCollisionShape(level, first).bounds();
+        var swept = segment.move(first.getX() + from * forward.getStepX(), first.getY() + RAIL_OFFSET_Y,
+                first.getZ() + from * forward.getStepZ())
+            .expandTowards((span - 2) * cross.getStepX(), 0, (span - 2) * cross.getStepZ())
+            .expandTowards((to - from) * forward.getStepX(), 0, (to - from) * forward.getStepZ());
+        return !level.getBlockCollisions(null, swept).iterator().hasNext();
     }
 
     public static BlockState segment(Direction cross, int index, int span) {
