@@ -36,11 +36,11 @@ public final class CraneRouteOutlines {
                     selected = controller;
                     if (data.getBoolean("RouteSaved") || !data.contains("OppositeRail")) {
                         pickup = crane.pickupPoint();
-                        dropoff = crane.landingSupport();
+                        dropoff = crane.landingPoint();
                     } else if (data.contains("Pickup", Tag.TAG_LONG)) {
                         pickup = BlockPos.of(data.getLong("Pickup"));
                         // Older consoles stored only Pickup, including after saving their route.
-                        if (!data.contains("RouteSaved") && pickup.equals(crane.pickupPoint())) dropoff = crane.landingSupport();
+                        if (!data.contains("RouteSaved") && pickup.equals(crane.pickupPoint())) dropoff = crane.landingPoint();
                     }
                 }
             }

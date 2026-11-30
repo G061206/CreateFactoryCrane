@@ -592,6 +592,7 @@ public final class CraneControllerEntity extends KineticBlockEntity implements I
     public VaultCargo vaultCargo() { return vaultCargo; }
     public GluedCargo gluedCargo() { return gluedCargo; }
     public BlockPos pickupPoint() { return route == null ? null : route.pickup(); }
+    public BlockPos landingPoint() { return route == null ? null : route.landingCell(); }
     public BlockPos landingSupport() { return route == null ? null : route.landingCell().below(); }
     public CargoShape cargoShape() { return gluedCargo != null ? gluedCargo : vaultCargo; }
 
