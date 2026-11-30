@@ -54,6 +54,8 @@ public final class CraneControllerEntity extends KineticBlockEntity implements I
     private Motion motion;
     private UUID bridgeId;
     private ControlledContraptionEntity bridge;
+    private UUID cargoEntityId;
+    private ControlledContraptionEntity cargoEntity;
 
     private record ParkedBridge(CraneRunway runway, int lastRail) {
         Vec3 hook() {
@@ -166,15 +168,11 @@ public final class CraneControllerEntity extends KineticBlockEntity implements I
         var shape = pickup.shape();
         var trip = pickup.route(level, route.runway(), selected, route.landingCell());
         if (!pickup.fits(level, trip)) return pickup.spaceError();
-        var clearance = new PathClearance(level, trip, shape, trip.pickup());
-        if (!clearance.canMoveTo(trip.pickup(), true)) return message("path_blocked");
-        BlockPos destination = trip.dropoff();
-        for (BlockPos cursor = trip.pickup(); !cursor.equals(destination); ) {
-            cursor = trip.next(cursor, false);
-            if (!clearance.canMoveTo(cursor, false)) {
-                return Component.translatable("message.factorycrane.path_blocked_at", cursor.toShortString());
-            }
-        }
+        var lower = trip.lowerForHeadroom();
+        error = checkTripClearance(level, lower, shape);
+        if (error == null) trip = lower;
+        else if (lower != trip) error = checkTripClearance(level, trip, shape);
+        if (error != null) return error;
 
         if (shape instanceof GluedCargo structure) {
             if (!structure.detach(level)) return message("structure_large");
@@ -192,8 +190,21 @@ public final class CraneControllerEntity extends KineticBlockEntity implements I
         position = route.pickup();
         stepProgress = 0;
         sync();
+        updateCargoEntity();
         if (vaultCargo != null) vaultCargo.notifyNeighbors(level, position);
         return message("started");
+    }
+
+    private Component checkTripClearance(ServerLevel level, CraneRoute trip, CargoShape shape) {
+        var clearance = new PathClearance(level, trip, shape, trip.pickup());
+        if (!clearance.canMoveTo(trip.pickup(), true)) return message("path_blocked");
+        BlockPos destination = trip.dropoff();
+        for (BlockPos cursor = trip.pickup(); !cursor.equals(destination); ) {
+            cursor = trip.next(cursor, false);
+            if (!clearance.canMoveTo(cursor, false))
+                return Component.translatable("message.factorycrane.path_blocked_at", cursor.toShortString());
+        }
+        return null;
     }
 
     private boolean takeSingleBlock(ServerLevel level, BlockPos selected, BlockState load) {
@@ -227,12 +238,16 @@ public final class CraneControllerEntity extends KineticBlockEntity implements I
         super.tick();
         if (level != null && level.isClientSide) {
             updateBridge();
+            updateCargoEntity();
             dev.factorycrane.client.CraneRunningSound.update(this);
             return;
         }
         if (!(level instanceof ServerLevel server)) return;
         tickTrip(server);
-        if (!isRemoved()) updateBridge();
+        if (!isRemoved()) {
+            updateBridge();
+            updateCargoEntity();
+        }
     }
 
     private void tickTrip(ServerLevel server) {
@@ -469,16 +484,55 @@ public final class CraneControllerEntity extends KineticBlockEntity implements I
                 }
             }
         }
-        if (bridge == null) return;
-        if (target.equals(bridge.position())) {
-            bridge.setContraptionMotion(Vec3.ZERO);
+        if (bridge != null) moveContraption(bridge, target);
+    }
+
+    private void updateCargoEntity() {
+        if (cargoEntity != null && !cargoEntity.isAlive()) cargoEntity = null;
+        if (cargo.isAir()) {
+            if (level instanceof ServerLevel && cargoEntityId != null) removeCargoEntity();
             return;
         }
-        Vec3 delta = target.subtract(bridge.position());
+        var target = visualPosition(1);
+        if (target == null) return;
+        if (level instanceof ServerLevel server && cargoEntity == null) {
+            if (cargoEntityId != null && server.getEntity(cargoEntityId) instanceof ControlledContraptionEntity saved)
+                attach(saved);
+            if (cargoEntity == null) {
+                if (!server.areEntitiesLoaded(new ChunkPos(BlockPos.containing(target)).toLong())) return;
+                var structure = new CargoContraption();
+                if (!structure.assemble(server, worldPosition)) return;
+                var entity = ControlledContraptionEntity.create(server, this, structure);
+                entity.setPos(target);
+                entity.setOldPosAndRot();
+                if (!server.addFreshEntity(entity)) return;
+                cargoEntity = entity;
+                cargoEntityId = entity.getUUID();
+                sync();
+            }
+        }
+        if (cargoEntity != null) moveContraption(cargoEntity, target);
+    }
+
+    private static void moveContraption(ControlledContraptionEntity entity, Vec3 target) {
+        Vec3 delta = target.subtract(entity.position());
         boolean repositioned = delta.lengthSqr() > 1.0001;
-        bridge.setContraptionMotion(repositioned ? Vec3.ZERO : delta);
-        bridge.setPos(target);
-        if (repositioned) bridge.setOldPosAndRot();
+        entity.setContraptionMotion(repositioned ? Vec3.ZERO : delta);
+        if (!delta.equals(Vec3.ZERO)) entity.setPos(target);
+        if (repositioned) entity.setOldPosAndRot();
+    }
+
+    private void removeCargoEntity() {
+        if (cargoEntity != null) cargoEntity.discard();
+        else if (cargoEntityId != null && level instanceof ServerLevel server
+            && server.getEntity(cargoEntityId) instanceof ControlledContraptionEntity saved && ownsCargo(saved)) saved.discard();
+        cargoEntity = null;
+        cargoEntityId = null;
+        sync();
+    }
+
+    private boolean ownsCargo(ControlledContraptionEntity entity) {
+        return entity.getContraption() instanceof CargoContraption structure && worldPosition.equals(structure.anchor);
     }
 
     void removeBridge() {
@@ -494,8 +548,13 @@ public final class CraneControllerEntity extends KineticBlockEntity implements I
         return entity.getContraption() instanceof BridgeContraption structure && worldPosition.equals(structure.anchor);
     }
 
-    @Override public boolean isAttachedTo(AbstractContraptionEntity entity) { return entity == bridge; }
+    @Override public boolean isAttachedTo(AbstractContraptionEntity entity) { return entity == bridge || entity == cargoEntity; }
     @Override public void attach(ControlledContraptionEntity entity) {
+        if (ownsCargo(entity)) {
+            if (!cargo.isAir() && entity.getUUID().equals(cargoEntityId)) cargoEntity = entity;
+            else if (level instanceof ServerLevel) entity.discard();
+            return;
+        }
         if (!ownsStructure(entity)) return;
         if (entity.getUUID().equals(bridgeId)) bridge = entity;
         else if (level instanceof ServerLevel) entity.discard();
@@ -568,6 +627,7 @@ public final class CraneControllerEntity extends KineticBlockEntity implements I
 
     void recoverCargo(ServerLevel level) {
         if (cargo.isAir()) return;
+        if (cargoEntityId != null) removeCargoEntity();
         if (gluedCargo != null) {
             var structure = gluedCargo;
             gluedCargo = null;
@@ -640,6 +700,7 @@ public final class CraneControllerEntity extends KineticBlockEntity implements I
     protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
         super.write(tag, registries, clientPacket);
         if (bridgeId != null) tag.putUUID("BridgeEntity", bridgeId);
+        if (cargoEntityId != null) tag.putUUID("CargoEntity", cargoEntityId);
         tag.putInt("IntervalSeconds", intervalSeconds);
         if (timerEnabled()) tag.putLong("FirstDepartureTick", firstDepartureTick);
         if (parked != null) {
@@ -651,6 +712,7 @@ public final class CraneControllerEntity extends KineticBlockEntity implements I
             tag.putLong("Pickup", route.pickup().asLong());
             tag.putLong("Dropoff", route.landingCell().asLong());
             tag.putInt("CargoHeight", route.cargoHeight());
+            if (route.travelDepth() != CraneRoute.DEFAULT_TRAVEL_DEPTH) tag.putInt("TravelDepth", route.travelDepth());
             if (route.palletRise() > 0) {
                 tag.putInt("PalletRise", route.palletRise());
                 if (route.headDrop() >= 0) tag.putFloat("HeadDrop", route.headDrop());
@@ -680,6 +742,8 @@ public final class CraneControllerEntity extends KineticBlockEntity implements I
         super.read(tag, registries, clientPacket);
         bridgeId = tag.hasUUID("BridgeEntity") ? tag.getUUID("BridgeEntity") : null;
         if (bridge != null && !bridge.getUUID().equals(bridgeId)) bridge = null;
+        cargoEntityId = tag.hasUUID("CargoEntity") ? tag.getUUID("CargoEntity") : null;
+        if (cargoEntity != null && !cargoEntity.getUUID().equals(cargoEntityId)) cargoEntity = null;
         int savedSeconds = tag.getInt("IntervalSeconds");
         boolean validInterval = savedSeconds >= 1 && savedSeconds <= MAX_INTERVAL_SECONDS;
         intervalSeconds = validInterval ? savedSeconds : DEFAULT_INTERVAL_SECONDS;
@@ -701,7 +765,8 @@ public final class CraneControllerEntity extends KineticBlockEntity implements I
             var runway = new CraneRunway(worldPosition, legacy ? Direction.EAST : forward, span);
             route = new CraneRoute(runway, BlockPos.of(tag.getLong("Pickup")), BlockPos.of(tag.getLong("Dropoff")),
                 Math.max(1, tag.getInt("CargoHeight")), tag.getInt("PalletRise"),
-                tag.getInt("PalletRise") > 0 && !tag.contains("HeadDrop") ? -1 : tag.getFloat("HeadDrop"));
+                tag.getInt("PalletRise") > 0 && !tag.contains("HeadDrop") ? -1 : tag.getFloat("HeadDrop"),
+                tag.contains("TravelDepth") ? Mth.clamp(tag.getInt("TravelDepth"), 2, 4) : CraneRoute.DEFAULT_TRAVEL_DEPTH);
             position = BlockPos.of(tag.getLong("CranePosition"));
         } else {
             route = null;

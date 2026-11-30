@@ -36,6 +36,15 @@ final class PalletModel extends BakedModelWrapper<BakedModel> {
             var quads = new ArrayList<>(model.getQuads(state, null, random));
             for (var direction : Direction.Plane.HORIZONTAL)
                 if ((mask & bit(direction)) == 0) quads.addAll(model.getQuads(state, direction, random));
+            for (var corner : model.getQuads(state, Direction.UP, random)) {
+                // Corner trim occupies its own square and is drawn once if either edge is exposed.
+                var vertices = corner.getVertices();
+                var x = Float.intBitsToFloat(vertices[0]);
+                var z = Float.intBitsToFloat(vertices[2]);
+                int edges = bit(x < .5f ? Direction.WEST : Direction.EAST)
+                    | bit(z < .5f ? Direction.NORTH : Direction.SOUTH);
+                if ((mask & edges) != edges) quads.add(corner);
+            }
             variants.add(List.copyOf(quads));
         }
     }

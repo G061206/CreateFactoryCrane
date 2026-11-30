@@ -32,6 +32,8 @@ public final class FactoryCrane {
     private static final DeferredRegister<ContraptionType> CONTRAPTIONS = DeferredRegister.create(CreateRegistries.CONTRAPTION_TYPE, ID);
     static final DeferredHolder<ContraptionType, ContraptionType> BRIDGE_TYPE = CONTRAPTIONS.register("bridge",
         () -> new ContraptionType(BridgeContraption::new));
+    static final DeferredHolder<ContraptionType, ContraptionType> CARGO_TYPE = CONTRAPTIONS.register("cargo",
+        () -> new ContraptionType(CargoContraption::new));
     static final DeferredBlock<BridgeEndBlock> BRIDGE_END = BLOCKS.registerBlock("bridge_end", BridgeEndBlock::new,
         BlockBehaviour.Properties.of().strength(3).noOcclusion());
     public static final DeferredHolder<MenuType<?>, MenuType<CraneMenu>> CRANE_MENU = MENUS.register("crane_controller",

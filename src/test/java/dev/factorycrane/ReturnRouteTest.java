@@ -15,11 +15,16 @@ public final class ReturnRouteTest {
                 var landing = runway.at(5, side * 4).below(4);
                 var oldReturnCorner = runway.at(3, side * 4).below(2);
                 for (int height : new int[] {1, 2}) {
-                    var route = new CraneRoute(runway, pickup, landing, height);
-                    var outbound = trace(route, false);
-                    var inbound = trace(route, true);
-                    if (!inbound.equals(outbound.reversed()) || inbound.contains(oldReturnCorner))
-                        throw new AssertionError("Unexpected return path for " + route + ": " + inbound);
+                    var standard = new CraneRoute(runway, pickup, landing, height);
+                    var lower = standard.lowerForHeadroom();
+                    if (lower.travelDepth() != (height == 1 ? 4 : 3))
+                        throw new AssertionError("Travel height crosses a loading station: " + lower);
+                    for (var route : List.of(standard, lower)) {
+                        var outbound = trace(route, false);
+                        var inbound = trace(route, true);
+                        if (!inbound.equals(outbound.reversed()) || inbound.contains(oldReturnCorner))
+                            throw new AssertionError("Unexpected return path for " + route + ": " + inbound);
+                    }
                 }
             }
         }
