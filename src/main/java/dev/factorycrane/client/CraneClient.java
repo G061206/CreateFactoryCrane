@@ -20,13 +20,15 @@ public final class CraneClient {
     @SubscribeEvent
     public static void registerModels(ModelEvent.RegisterAdditional event) {
         CraneRenderer.registerModels(event);
+        event.register(PalletModel.WOOD_EDGES);
     }
 
     @SubscribeEvent
     public static void connectPallets(ModelEvent.ModifyBakingResult event) {
         var state = FactoryCrane.PALLET.get().defaultBlockState();
         var key = net.minecraft.client.renderer.block.BlockModelShaper.stateToModelLocation(state);
-        event.getModels().computeIfPresent(key, (id, model) -> new PalletModel(model, state));
+        var wood = event.getModels().get(PalletModel.WOOD_EDGES);
+        event.getModels().computeIfPresent(key, (id, model) -> new PalletModel(model, wood, state));
     }
 
     @SubscribeEvent

@@ -1,0 +1,6 @@
+{
+  "parent": "factorycrane:block/freight_pallet",
+  "textures": {
+    "rim": "#board"
+  }
+}
