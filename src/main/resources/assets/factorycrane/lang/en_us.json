@@ -21,7 +21,7 @@
   "message.factorycrane.select_dropoff": "Right-click the top of the landing support to mark the drop-off.",
   "message.factorycrane.route_invalid": "Choose distinct pickup and drop-off positions inside the gantry with an empty drop-off cell.",
   "message.factorycrane.guideway_invalid": "Check the rail alignment and clear the bridge's travel path near %s.",
-  "message.factorycrane.route_ready": "Route saved. Open the controller with an empty hand and select Dispatch, or send a redstone pulse.",
+  "message.factorycrane.route_ready": "Route saved. Select new cargo with the console to change the route. Open the controller with an empty hand to dispatch.",
   "gui.factorycrane.start": "Dispatch",
   "gui.factorycrane.timer_off": "Timer off",
   "gui.factorycrane.timer_wait": "Awaiting return",

@@ -151,7 +151,7 @@ public final class CraneControllerEntity extends KineticBlockEntity implements I
         stepProgress = 0;
         motion = null;
         sync();
-        return message("route_ready");
+        return null;
     }
 
     Component requestTrip(ServerLevel level) {

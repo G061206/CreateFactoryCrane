@@ -91,7 +91,11 @@ final class CraneConsoleItem extends Item {
             message(player, "rail_invalid");
             return InteractionResult.CONSUME;
         }
-        if (!data.contains("Pickup", Tag.TAG_LONG)) {
+        BlockPos pickup = data.contains("Pickup", Tag.TAG_LONG) ? BlockPos.of(data.getLong("Pickup")) : null;
+        // Older consoles kept the pickup even after saving; the oldest had no RouteSaved flag.
+        boolean saved = data.contains("RouteSaved") ? data.getBoolean("RouteSaved")
+            : pickup != null && pickup.equals(crane.pickupPoint());
+        if (pickup == null || saved) {
             var error = runway.containsCargo(pos) ? CraneControllerEntity.pickupError(level, pos)
                 : Component.translatable("message.factorycrane.pickup_invalid");
             if (error == null) {
@@ -103,12 +107,15 @@ final class CraneConsoleItem extends Item {
                 player.displayClientMessage(error, true);
             }
         } else {
-            var result = crane.program(level, oppositeRail, BlockPos.of(data.getLong("Pickup")), pos.above());
-            if (pos.equals(crane.landingSupport()) && BlockPos.of(data.getLong("Pickup")).equals(crane.pickupPoint())) {
+            var error = crane.program(level, oppositeRail, pickup, pos.above());
+            if (error == null) {
+                data.remove("Pickup");
                 data.putBoolean("RouteSaved", true);
                 CustomData.set(DataComponents.CUSTOM_DATA, stack, data);
+                message(player, "route_ready");
+            } else {
+                player.displayClientMessage(error, true);
             }
-            player.displayClientMessage(result, true);
         }
         return InteractionResult.CONSUME;
     }
