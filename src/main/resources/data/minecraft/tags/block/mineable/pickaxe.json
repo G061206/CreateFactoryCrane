@@ -2,6 +2,8 @@
   "replace": false,
   "values": [
     "factorycrane:runway_rail",
-    "factorycrane:crane_controller"
+    "factorycrane:crane_controller",
+    "factorycrane:small_freight_container",
+    "factorycrane:large_freight_container"
   ]
 }

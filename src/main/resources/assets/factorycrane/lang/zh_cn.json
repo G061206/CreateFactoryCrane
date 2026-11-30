@@ -1,4 +1,7 @@
 {
+  "block.factorycrane.small_freight_container": "小型集装箱",
+  "block.factorycrane.large_freight_container": "大型集装箱",
+  "message.factorycrane.freight_container_space": "集装箱放不下。请给整个箱体留出空间。",
   "block.factorycrane.freight_pallet": "货运托盘",
   "message.factorycrane.pallet_invalid": "无法起吊整组托盘。请让货物每一列的正下方都有相连的托盘，并检查结构大小、区块和不可移动的连接。",
   "block.factorycrane.runway_rail": "天车导轨",

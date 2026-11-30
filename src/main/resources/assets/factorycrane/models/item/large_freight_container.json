@@ -1,0 +1,77 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "factorycrane:block/large_freight_container",
+    "panel": "factorycrane:block/large_freight_container"
+  },
+  "elements": [
+    {
+      "from": [
+        3.3333000000000004,
+        1,
+        3.3333000000000004
+      ],
+      "to": [
+        12.666699999999999,
+        15,
+        12.666699999999999
+      ],
+      "faces": {
+        "north": {
+          "texture": "#panel",
+          "uv": [
+            0.0,
+            0.0,
+            4.0,
+            6.0
+          ]
+        },
+        "east": {
+          "texture": "#panel",
+          "uv": [
+            4.0,
+            0.0,
+            8.0,
+            6.0
+          ]
+        },
+        "south": {
+          "texture": "#panel",
+          "uv": [
+            8.0,
+            0.0,
+            12.0,
+            6.0
+          ]
+        },
+        "west": {
+          "texture": "#panel",
+          "uv": [
+            12.0,
+            0.0,
+            16.0,
+            6.0
+          ]
+        },
+        "up": {
+          "texture": "#panel",
+          "uv": [
+            0.0,
+            8.0,
+            4.0,
+            12.0
+          ]
+        },
+        "down": {
+          "texture": "#panel",
+          "uv": [
+            4.0,
+            8.0,
+            8.0,
+            12.0
+          ]
+        }
+      }
+    }
+  ]
+}

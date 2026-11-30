@@ -1,4 +1,7 @@
 {
+  "block.factorycrane.small_freight_container": "Small Freight Container",
+  "block.factorycrane.large_freight_container": "Large Freight Container",
+  "message.factorycrane.freight_container_space": "The freight container won't fit. Clear the full space for the container.",
   "block.factorycrane.freight_pallet": "Freight Pallet",
   "message.factorycrane.pallet_invalid": "Cannot lift the pallet load. Support every cargo column with a connected pallet and check for immovable attachments, unloaded chunks or an oversized load.",
   "block.factorycrane.runway_rail": "Overhead Runway Rail",

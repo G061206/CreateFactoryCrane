@@ -421,8 +421,11 @@ public final class CraneControllerEntity extends KineticBlockEntity implements I
             shape = GluedCargo.inspect(level, pos);
             return new Pickup(shape, shape == null);
         }
-        if (GluedCargo.hasGlue(level, pos)) shape = GluedCargo.inspect(level, pos);
-        else if (ItemVaultBlock.isVault(level.getBlockState(pos))) shape = VaultCargo.inspect(level, pos, snapshot);
+        var state = level.getBlockState(pos);
+        if (state.getBlock() instanceof FreightContainerBlock container)
+            shape = container.isRoof(state) ? GluedCargo.inspect(level, pos) : null;
+        else if (GluedCargo.hasGlue(level, pos)) shape = GluedCargo.inspect(level, pos);
+        else if (ItemVaultBlock.isVault(state)) shape = VaultCargo.inspect(level, pos, snapshot);
         else return canLiftSingle(level, pos) ? new Pickup(null) : null;
         return shape == null ? null : new Pickup(shape);
     }

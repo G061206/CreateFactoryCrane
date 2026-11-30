@@ -9,7 +9,6 @@ import java.util.Queue;
 import java.util.Set;
 
 import org.apache.commons.lang3.tuple.Pair;
-import com.simibubi.create.api.contraption.BlockMovementChecks;
 import com.simibubi.create.content.contraptions.AssemblyException;
 import com.simibubi.create.content.contraptions.StructureTransform;
 import com.simibubi.create.content.contraptions.bearing.WindmillBearingBlockEntity;
@@ -82,8 +81,12 @@ public final class GluedCargo implements CargoShape {
     // Only capture block entity data once the crane has checked the whole trip.
     static class Selection extends PulleyContraption {
         private final Set<SuperGlueEntity> foundGlue = new HashSet<>();
+        private final Set<BlockPos> checkedContainers = new HashSet<>();
         @Override protected boolean isAnchoringBlockAt(BlockPos pos) { return false; }
         @Override public boolean canBeStabilized(Direction facing, BlockPos localPos) { return false; }
+        @Override protected boolean movementAllowed(BlockState state, Level world, BlockPos pos) {
+            return state.getBlock() instanceof FreightContainerBlock || super.movementAllowed(state, world, pos);
+        }
 
         @Override protected boolean addToInitialFrontier(Level world, BlockPos pos, Direction direction, Queue<BlockPos> frontier) {
             if (frontier.isEmpty()) frontier.add(pos);
@@ -95,6 +98,17 @@ public final class GluedCargo implements CargoShape {
                 throws AssemblyException {
             BlockPos next = frontier.peek();
             if (next != null && world.isLoaded(next) && !world.isEmptyBlock(next)) {
+                var state = world.getBlockState(next);
+                if (state.getBlock() instanceof FreightContainerBlock container) {
+                    var origin = FreightContainerBlock.origin(next, state);
+                    if (checkedContainers.add(origin)) {
+                        for (var part : container.parts(origin, state)) {
+                            if (!world.hasChunkAt(part.pos()) || world.getBlockState(part.pos()) != part.state()) return false;
+                            if (!visited.contains(part.pos())) frontier.add(part.pos());
+                        }
+                        if (!(world.getBlockEntity(origin) instanceof FreightContainerEntity)) return false;
+                    }
+                }
                 if (world.getBlockEntity(next) instanceof WindmillBearingBlockEntity windmill && windmill.isRunning()) return false;
                 for (var direction : Direction.values()) {
                     var adjacent = next.relative(direction);
@@ -103,7 +117,7 @@ public final class GluedCargo implements CargoShape {
                         continue;
                     }
                     var neighbor = world.getBlockState(adjacent);
-                    if (!neighbor.isAir() && !BlockMovementChecks.isMovementAllowed(neighbor, world, adjacent)
+                    if (!neighbor.isAir() && !movementAllowed(neighbor, world, adjacent)
                         && SuperGlueEntity.isGlued(world, next, direction, foundGlue)) return false;
                 }
             }

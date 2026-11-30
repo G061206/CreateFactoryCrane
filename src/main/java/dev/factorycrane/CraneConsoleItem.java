@@ -36,7 +36,8 @@ final class CraneConsoleItem extends Item {
             return useOn(context);
         // Selection on a top face takes priority over the cargo block's own interaction.
         if (stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).contains("OppositeRail")
-            && (context.getClickedFace() == Direction.UP || context.getLevel().getBlockEntity(context.getClickedPos()) instanceof Container))
+            && (context.getClickedFace() == Direction.UP || context.getLevel().getBlockEntity(context.getClickedPos()) instanceof Container
+                || context.getLevel().getBlockState(context.getClickedPos()).getBlock() instanceof FreightContainerBlock))
             return useOn(context);
         return InteractionResult.PASS;
     }

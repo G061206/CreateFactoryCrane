@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["III", "ABA", "III"],
+  "key": {
+    "I": {"item": "minecraft:iron_ingot"},
+    "A": {"item": "create:andesite_alloy"},
+    "B": {"item": "minecraft:barrel"}
+  },
+  "result": {"id": "factorycrane:small_freight_container", "count": 1}
+}
