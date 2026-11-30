@@ -3,17 +3,26 @@ package dev.factorycrane;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.Container;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.InteractionResultHolder;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.context.UseOnContext;
+import net.minecraft.world.level.Level;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
+@EventBusSubscriber(modid = FactoryCrane.ID)
 final class CraneConsoleItem extends Item {
     CraneConsoleItem(Properties properties) {
         super(properties);
@@ -21,6 +30,8 @@ final class CraneConsoleItem extends Item {
 
     @Override
     public InteractionResult onItemUseFirst(ItemStack stack, UseOnContext context) {
+        if (context.getPlayer() != null && context.getPlayer().isShiftKeyDown())
+            return dispatch(context.getPlayer(), context.getHand());
         if (context.getLevel().getBlockState(context.getClickedPos()).is(FactoryCrane.CONTROLLER.get()))
             return useOn(context);
         // Selection on a top face takes priority over the cargo block's own interaction.
@@ -34,6 +45,7 @@ final class CraneConsoleItem extends Item {
     public InteractionResult useOn(UseOnContext context) {
         Player player = context.getPlayer();
         if (player == null || !player.mayBuild()) return InteractionResult.PASS;
+        if (player.isShiftKeyDown()) return dispatch(player, context.getHand());
         if (!(context.getLevel() instanceof ServerLevel level)) return InteractionResult.SUCCESS;
 
         BlockPos pos = context.getClickedPos();
@@ -55,15 +67,14 @@ final class CraneConsoleItem extends Item {
             return InteractionResult.CONSUME;
         }
 
-        BlockPos base = BlockPos.of(data.getLong("Controller"));
-        if (!data.contains("Controller", Tag.TAG_LONG) || !data.getString("Dimension").equals(dimension)
-            || !level.hasChunkAt(base) || !(level.getBlockEntity(base) instanceof CraneControllerEntity crane)) {
+        var crane = boundController(level, data);
+        if (crane == null) {
             message(player, "select_controller");
             return InteractionResult.CONSUME;
         }
 
         if (!data.contains("OppositeRail", Tag.TAG_LONG)
-            || (pos.getY() == base.getY() && level.getBlockState(pos).is(FactoryCrane.RAIL.get()))) {
+            || (pos.getY() == crane.getBlockPos().getY() && level.getBlockState(pos).is(FactoryCrane.RAIL.get()))) {
             var error = crane.assemble(level, pos);
             if (error != null) {
                 player.displayClientMessage(error, true);
@@ -118,6 +129,48 @@ final class CraneConsoleItem extends Item {
             }
         }
         return InteractionResult.CONSUME;
+    }
+
+    @Override
+    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+        if (!player.isShiftKeyDown()) return super.use(level, player, hand);
+        return new InteractionResultHolder<>(dispatch(player, hand), player.getItemInHand(hand));
+    }
+
+    @SubscribeEvent
+    public static void onEntityClick(PlayerInteractEvent.EntityInteractSpecific event) {
+        var player = event.getEntity();
+        if (player.isShiftKeyDown() && player.mayBuild() && event.getItemStack().is(FactoryCrane.CONSOLE.get())) {
+            event.setCancellationResult(dispatch(player, event.getHand()));
+            event.setCanceled(true);
+        }
+    }
+
+    @Override
+    public int getUseDuration(ItemStack stack, LivingEntity entity) {
+        return Integer.MAX_VALUE;
+    }
+
+    private static InteractionResult dispatch(Player player, InteractionHand hand) {
+        if (!player.mayBuild()) return InteractionResult.PASS;
+        if (!player.isUsingItem()) {
+            // Vanilla ends this use on button release, including when the dispatch attempt fails.
+            player.startUsingItem(hand);
+            if (player.level() instanceof ServerLevel server) {
+                var data = player.getItemInHand(hand).getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY);
+                var crane = boundController(server, data.copyTag());
+                if (crane == null) message(player, "select_controller");
+                else player.displayClientMessage(crane.requestTrip(server), true);
+            }
+        }
+        return InteractionResult.sidedSuccess(player.level().isClientSide);
+    }
+
+    private static CraneControllerEntity boundController(ServerLevel level, CompoundTag data) {
+        if (!data.contains("Controller", Tag.TAG_LONG)
+            || !data.getString("Dimension").equals(level.dimension().location().toString())) return null;
+        var pos = BlockPos.of(data.getLong("Controller"));
+        return level.hasChunkAt(pos) && level.getBlockEntity(pos) instanceof CraneControllerEntity crane ? crane : null;
     }
 
     private static void message(Player player, String key) {

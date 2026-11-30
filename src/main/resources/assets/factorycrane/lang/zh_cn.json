@@ -21,7 +21,7 @@
   "message.factorycrane.select_dropoff": "右键点选落货底座顶面。",
   "message.factorycrane.route_invalid": "取货点和落货点须在天车覆盖范围内、互不相同，且落货格须为空。",
   "message.factorycrane.guideway_invalid": "请检查 %s 附近的导轨方向，并清出横梁行走所需的空间。",
-  "message.factorycrane.route_ready": "路线已保存。用操作盒点选新货物即可改线。空手右键控制器可发车。",
+  "message.factorycrane.route_ready": "路线已保存。手持操作盒下蹲并右键可发车，直接点选新货物可改线。",
   "gui.factorycrane.start": "发车",
   "gui.factorycrane.timer_off": "定时发车：关",
   "gui.factorycrane.timer_wait": "回位后计时",
