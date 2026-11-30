@@ -21,33 +21,37 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 import net.minecraft.world.phys.BlockHitResult;
 
 final class FreightContainerBlock extends Block implements EntityBlock {
     private static final IntegerProperty PART = IntegerProperty.create("part", 0, 11);
+    private static final BooleanProperty FLAT = BooleanProperty.create("flat");
     private static final int REMOVE_PART = Block.UPDATE_ALL | Block.UPDATE_MOVE_BY_PISTON;
     private final int width;
-    private final int height;
+    private final int length;
     final int slots;
 
     record Part(BlockPos pos, BlockState state) {}
 
-    FreightContainerBlock(int width, int height, int slots, Properties properties) {
+    FreightContainerBlock(int width, int length, int slots, Properties properties) {
         super(properties);
         this.width = width;
-        this.height = height;
+        this.length = length;
         this.slots = slots;
-        registerDefaultState(defaultBlockState().setValue(PART, 0)
+        // Chunks and cargo saved before the orientation property store upright parts.
+        registerDefaultState(defaultBlockState().setValue(PART, 0).setValue(FLAT, false)
             .setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH));
     }
 
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(PART, BlockStateProperties.HORIZONTAL_FACING);
+        builder.add(PART, FLAT, BlockStateProperties.HORIZONTAL_FACING);
     }
 
     @Override public BlockState getStateForPlacement(BlockPlaceContext context) {
-        return defaultBlockState().setValue(BlockStateProperties.HORIZONTAL_FACING, context.getHorizontalDirection().getOpposite());
+        return defaultBlockState().setValue(FLAT, true)
+            .setValue(BlockStateProperties.HORIZONTAL_FACING, context.getHorizontalDirection().getOpposite());
     }
 
     @Override protected BlockState rotate(BlockState state, Rotation rotation) {
@@ -61,8 +65,12 @@ final class FreightContainerBlock extends Block implements EntityBlock {
     private static BlockPos partOffset(BlockState state) {
         int part = state.getValue(PART);
         var front = facing(state);
+        int crossSection = (part >> 1) & 1;
+        int longitudinal = part >> 2;
+        boolean flat = state.getValue(FLAT);
         return BlockPos.ZERO.relative(front.getClockWise(), part & 1)
-            .relative(front.getOpposite(), (part >> 1) & 1).above(part >> 2);
+            .relative(front.getOpposite(), flat ? longitudinal : crossSection)
+            .above(flat ? crossSection : longitudinal);
     }
 
     static BlockPos origin(BlockPos pos, BlockState state) {
@@ -70,15 +78,16 @@ final class FreightContainerBlock extends Block implements EntityBlock {
     }
 
     boolean isRoof(BlockState state) {
-        return state.getValue(PART) >> 2 == height - 1;
+        int part = state.getValue(PART);
+        return state.getValue(FLAT) ? ((part >> 1) & 1) == width - 1 : (part >> 2) == length - 1;
     }
 
     List<Part> parts(BlockPos origin, BlockState state) {
-        var parts = new ArrayList<Part>(width * width * height);
-        for (int y = 0; y < height; y++) {
-            for (int z = 0; z < width; z++) {
+        var parts = new ArrayList<Part>(width * width * length);
+        for (int along = 0; along < length; along++) {
+            for (int across = 0; across < width; across++) {
                 for (int x = 0; x < width; x++) {
-                    var tile = state.setValue(PART, x + 2 * z + 4 * y);
+                    var tile = state.setValue(PART, x + 2 * across + 4 * along);
                     parts.add(new Part(origin.offset(partOffset(tile)), tile));
                 }
             }

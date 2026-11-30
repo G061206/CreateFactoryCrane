@@ -1,20 +1,20 @@
 {
   "parent": "minecraft:block/block",
   "textures": {
-    "particle": "factorycrane:block/small_freight_container",
-    "panel": "factorycrane:block/small_freight_container"
+    "particle": "factorycrane:block/small_freight_container_flat",
+    "panel": "factorycrane:block/small_freight_container_flat"
   },
   "elements": [
     {
       "from": [
         4.5,
-        1,
-        4.5
+        4.5,
+        1
       ],
       "to": [
         11.5,
-        15,
-        11.5
+        11.5,
+        15
       ],
       "faces": {
         "north": {
@@ -23,34 +23,34 @@
             0.0,
             0.0,
             2.0,
-            4.0
-          ]
-        },
-        "east": {
-          "texture": "#panel",
-          "uv": [
-            4.0,
-            0.0,
-            6.0,
-            4.0
+            2.0
           ]
         },
         "south": {
           "texture": "#panel",
           "uv": [
-            8.0,
+            4.0,
             0.0,
-            10.0,
-            4.0
+            6.0,
+            2.0
+          ]
+        },
+        "east": {
+          "texture": "#panel",
+          "uv": [
+            0.0,
+            4.0,
+            4.0,
+            6.0
           ]
         },
         "west": {
           "texture": "#panel",
           "uv": [
-            12.0,
-            0.0,
-            14.0,
-            4.0
+            6.0,
+            4.0,
+            10.0,
+            6.0
           ]
         },
         "up": {
@@ -59,7 +59,7 @@
             0.0,
             8.0,
             2.0,
-            10.0
+            12.0
           ]
         },
         "down": {
@@ -68,7 +68,7 @@
             4.0,
             8.0,
             6.0,
-            10.0
+            12.0
           ]
         }
       }
