@@ -88,10 +88,6 @@ final class CraneConsoleItem extends Item {
             return InteractionResult.CONSUME;
         }
 
-        if (context.getClickedFace() != Direction.UP) {
-            message(player, "select_top");
-            return InteractionResult.CONSUME;
-        }
         BlockPos oppositeRail = BlockPos.of(data.getLong("OppositeRail"));
         var runway = crane.findRunway(level, oppositeRail);
         if (runway == null || (crane.visualRunway() != null && !runway.equals(crane.visualRunway()))) {
@@ -106,7 +102,20 @@ final class CraneConsoleItem extends Item {
         // Older consoles kept the pickup even after saving; the oldest had no RouteSaved flag.
         boolean saved = data.contains("RouteSaved") ? data.getBoolean("RouteSaved")
             : pickup != null && pickup.equals(crane.pickupPoint());
-        if (pickup == null || saved) {
+        boolean selectingPickup = pickup == null || saved;
+        if (context.getClickedFace() != Direction.UP
+            && !(selectingPickup && level.getBlockState(pos).is(FactoryCrane.PALLET.get()))) {
+            message(player, "select_top");
+            return InteractionResult.CONSUME;
+        }
+        if (selectingPickup) {
+            // A covered pallet can be selected through the stack resting on that tile.
+            for (var cursor = pos; runway.containsCargo(cursor) && !level.isEmptyBlock(cursor); cursor = cursor.below()) {
+                if (level.getBlockState(cursor).is(FactoryCrane.PALLET.get())) {
+                    pos = cursor;
+                    break;
+                }
+            }
             var error = runway.containsCargo(pos) ? CraneControllerEntity.pickupError(level, pos)
                 : Component.translatable("message.factorycrane.pickup_invalid");
             if (error == null) {

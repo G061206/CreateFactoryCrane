@@ -3,7 +3,14 @@ package dev.factorycrane;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 
-record CraneRoute(CraneRunway runway, BlockPos pickup, BlockPos landingCell, int cargoHeight) {
+record CraneRoute(CraneRunway runway, BlockPos pickup, BlockPos landingCell, int cargoHeight, int palletRise) {
+    CraneRoute(CraneRunway runway, BlockPos pickup, BlockPos landingCell, int cargoHeight) {
+        this(runway, pickup, landingCell, cargoHeight, 0);
+    }
+
+    BlockPos selectedPickup() {
+        return pickup.below(palletRise);
+    }
     BlockPos dropoff() {
         return landingCell.above(cargoHeight - 1);
     }

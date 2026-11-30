@@ -39,6 +39,8 @@ public final class FactoryCrane {
 
     public static final DeferredBlock<RunwayRailBlock> RAIL = BLOCKS.registerBlock("runway_rail", RunwayRailBlock::new,
         BlockBehaviour.Properties.of().strength(3.0f).noOcclusion());
+    public static final DeferredBlock<FreightPalletBlock> PALLET = BLOCKS.registerBlock("freight_pallet", FreightPalletBlock::new,
+        BlockBehaviour.Properties.of().strength(2.0f).sound(net.minecraft.world.level.block.SoundType.WOOD).noOcclusion());
     public static final DeferredBlock<CraneControllerBlock> CONTROLLER = BLOCKS.registerBlock("crane_controller", CraneControllerBlock::new,
         BlockBehaviour.Properties.of().strength(3.5f).noOcclusion().pushReaction(PushReaction.BLOCK));
     public static final DeferredItem<CraneConsoleItem> CONSOLE = ITEMS.registerItem("crane_console", CraneConsoleItem::new,
@@ -51,6 +53,7 @@ public final class FactoryCrane {
     static {
         ITEMS.registerSimpleBlockItem(RAIL);
         ITEMS.registerSimpleBlockItem(CONTROLLER);
+        ITEMS.registerSimpleBlockItem(PALLET);
         TABS.register("factory_crane", () -> CreativeModeTab.builder()
             .title(Component.translatable("itemGroup.factorycrane.factory_crane"))
             .icon(() -> new ItemStack(CONSOLE.get()))
@@ -58,6 +61,7 @@ public final class FactoryCrane {
                 output.accept(CONTROLLER.get());
                 output.accept(RAIL.get());
                 output.accept(CONSOLE.get());
+                output.accept(PALLET.get());
             })
             .build());
     }

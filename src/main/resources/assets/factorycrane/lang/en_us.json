@@ -1,4 +1,6 @@
 {
+  "block.factorycrane.freight_pallet": "Freight Pallet",
+  "message.factorycrane.pallet_invalid": "Cannot lift the pallet load. Support every cargo column with a connected pallet and check for immovable attachments, unloaded chunks or an oversized load.",
   "block.factorycrane.runway_rail": "Overhead Runway Rail",
   "block.factorycrane.crane_controller": "Crane Controller",
   "block.factorycrane.bridge_end": "Crane End Truck",

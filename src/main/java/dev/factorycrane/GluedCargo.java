@@ -37,10 +37,12 @@ public final class GluedCargo implements CargoShape {
     private CompoundTag visual;
     private CompoundTag structure;
     private Selection selection;
+    private final int palletRise;
 
-    private GluedCargo(Map<BlockPos, BlockState> blocks, CompoundTag visual) {
+    private GluedCargo(Map<BlockPos, BlockState> blocks, CompoundTag visual, int palletRise) {
         this.blocks = Map.copyOf(blocks);
         this.visual = visual;
+        this.palletRise = palletRise;
         this.min = blocks.keySet().stream().reduce(BlockPos.ZERO, BlockPos::min);
         this.max = blocks.keySet().stream().reduce(BlockPos.ZERO, BlockPos::max);
     }
@@ -58,25 +60,27 @@ public final class GluedCargo implements CargoShape {
     }
 
     static GluedCargo inspect(ServerLevel level, BlockPos hook) {
-        var selection = new Selection();
+        boolean pallet = level.getBlockState(hook).is(FactoryCrane.PALLET.get());
+        Selection selection = pallet ? new PalletSelection() : new Selection();
         try {
             if (!selection.searchMovedStructure(level, hook, null)) return null;
         } catch (AssemblyException e) {
             return null;
         }
         var parts = selection.getBlocks();
-        if (!parts.containsKey(BlockPos.ZERO) || parts.size() < 2) return null;
+        if (!parts.containsKey(BlockPos.ZERO) || (!pallet && parts.size() < 2)) return null;
+        int top = parts.keySet().stream().mapToInt(BlockPos::getY).max().orElseThrow();
+        if (!pallet && top != 0) return null;
         var states = new HashMap<BlockPos, BlockState>();
-        parts.forEach((offset, info) -> states.put(offset, info.state()));
-        var cargo = new GluedCargo(states, null);
-        if (cargo.max.getY() != 0) return null;
+        parts.forEach((offset, info) -> states.put(offset.below(top), info.state()));
+        var cargo = new GluedCargo(states, null, top);
         cargo.selection = selection;
         return cargo;
     }
 
     // Run Create's connectivity search without mounting inventories or starting movement actors.
     // Only capture block entity data once the crane has checked the whole trip.
-    private static final class Selection extends PulleyContraption {
+    static class Selection extends PulleyContraption {
         private final Set<SuperGlueEntity> foundGlue = new HashSet<>();
         @Override protected boolean isAnchoringBlockAt(BlockPos pos) { return false; }
         @Override public boolean canBeStabilized(Direction facing, BlockPos localPos) { return false; }
@@ -135,6 +139,7 @@ public final class GluedCargo implements CargoShape {
     }
 
     public Map<BlockPos, BlockState> blocks() { return blocks; }
+    int palletRise() { return palletRise; }
     public BlockPos min() { return min; }
     public BlockPos max() { return max; }
     public boolean contains(BlockPos offset) { return blocks.containsKey(offset); }
@@ -154,7 +159,7 @@ public final class GluedCargo implements CargoShape {
         if (structure == null || !clear(level, hook, null)) return false;
         var contraption = new PulleyContraption();
         contraption.readNBT(level, structure.copy(), false);
-        contraption.addBlocksToWorld(level, new StructureTransform(hook, 0, 0, 0));
+        contraption.addBlocksToWorld(level, new StructureTransform(hook.below(palletRise), 0, 0, 0));
         return true;
     }
 
@@ -182,6 +187,7 @@ public final class GluedCargo implements CargoShape {
         var tag = new CompoundTag();
         if (visual == null) visual = encodeVisual(blocks);
         tag.put("Visual", visual);
+        if (palletRise > 0) tag.putInt("PalletRise", palletRise);
         if (!clientPacket) tag.put("Structure", structure);
         return tag;
     }
@@ -200,7 +206,7 @@ public final class GluedCargo implements CargoShape {
             if (states[i] < 0 || states[i] >= palette.size()) return null;
             blocks.put(BlockPos.of(positions[i]), palette.get(states[i]));
         }
-        var cargo = new GluedCargo(blocks, visual);
+        var cargo = new GluedCargo(blocks, visual, tag.getInt("PalletRise"));
         if (tag.contains("Structure", Tag.TAG_COMPOUND)) cargo.structure = tag.getCompound("Structure");
         return cargo;
     }
