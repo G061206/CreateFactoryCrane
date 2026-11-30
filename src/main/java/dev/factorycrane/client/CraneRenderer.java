@@ -5,6 +5,7 @@ import com.mojang.math.Axis;
 import dev.factorycrane.BridgeContraption;
 import dev.factorycrane.CraneControllerEntity;
 import dev.factorycrane.FactoryCrane;
+import dev.factorycrane.GluedCargo;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -22,6 +23,10 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import java.util.function.ToIntFunction;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.WeakHashMap;
+import net.neoforged.neoforge.client.model.data.ModelData;
 
 final class CraneRenderer implements BlockEntityRenderer<CraneControllerEntity> {
     // Model origins relative to the guide rail block, in sixteenths of a block.
@@ -43,6 +48,7 @@ final class CraneRenderer implements BlockEntityRenderer<CraneControllerEntity> 
 
     private final BlockRenderDispatcher blocks;
     private final java.util.Map<CraneControllerEntity, MovingVaultModel> vaultModels = new java.util.WeakHashMap<>();
+    private final Map<GluedCargo, Map<BlockPos, ModelData>> palletConnections = new WeakHashMap<>();
 
     CraneRenderer(BlockEntityRendererProvider.Context context) {
         blocks = context.getBlockRenderDispatcher();
@@ -85,10 +91,11 @@ final class CraneRenderer implements BlockEntityRenderer<CraneControllerEntity> 
         float z = (float) (hook.z - base.getZ()) + .5f;
         int hoistLight = lightAt.applyAsInt(position.atY(base.getY() - 1));
         draw(Part.HOIST, pose, buffers, hoistLight, overlay, x, HOIST_Y, z, acrossZ, 1);
-        int headLight = lightAt.applyAsInt(position.above());
-        draw(Part.LIFTING_HEAD, pose, buffers, headLight, overlay, x, y + 1, z, acrossZ, .625f);
+        float contactY = y + 1 - crane.headDrop();
+        int headLight = lightAt.applyAsInt(position.atY(base.getY() + (int) Math.floor(contactY)));
+        draw(Part.LIFTING_HEAD, pose, buffers, headLight, overlay, x, contactY, z, acrossZ, .625f);
         float cableTop = HOIST_Y + 1 / 16f;
-        float headTop = y + 1 + 5.5f / 16 * .625f;
+        float headTop = contactY + 5.5f / 16 * .625f;
         for (float bottom = headTop; bottom < cableTop; bottom += 1) {
             int cableLight = lightAt.applyAsInt(position.atY(base.getY() + (int) Math.floor(bottom)));
             draw(Part.CABLE, pose, buffers, cableLight, overlay, x, bottom, z, acrossZ, Math.min(1, cableTop - bottom));
@@ -99,10 +106,22 @@ final class CraneRenderer implements BlockEntityRenderer<CraneControllerEntity> 
             var cargo = crane.cargo();
             var vault = crane.vaultCargo();
             if (crane.gluedCargo() != null) {
-                crane.gluedCargo().blocks().forEach((offset, state) -> {
+                var structure = crane.gluedCargo();
+                var connections = palletConnections.computeIfAbsent(structure, load -> {
+                    var data = new HashMap<BlockPos, ModelData>();
+                    load.blocks().forEach((pos, state) -> {
+                        if (state.is(FactoryCrane.PALLET.get()))
+                            data.put(pos, PalletModel.connections(pos, load.blocks()::get));
+                    });
+                    return data;
+                });
+                structure.blocks().forEach((offset, state) -> {
                     pose.pushPose();
                     pose.translate(offset.getX(), offset.getY(), offset.getZ());
-                    drawCargoBlock(state, pose, buffers, lightAt.applyAsInt(position.offset(offset)), overlay);
+                    int blockLight = lightAt.applyAsInt(position.offset(offset));
+                    var data = connections.get(offset);
+                    if (data != null) blocks.renderSingleBlock(state, pose, buffers, blockLight, overlay, data, null);
+                    else drawCargoBlock(state, pose, buffers, blockLight, overlay);
                     pose.popPose();
                 });
             } else if (vault == null) {

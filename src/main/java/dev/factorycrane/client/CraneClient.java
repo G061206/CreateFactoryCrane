@@ -23,6 +23,13 @@ public final class CraneClient {
     }
 
     @SubscribeEvent
+    public static void connectPallets(ModelEvent.ModifyBakingResult event) {
+        var state = FactoryCrane.PALLET.get().defaultBlockState();
+        var key = net.minecraft.client.renderer.block.BlockModelShaper.stateToModelLocation(state);
+        event.getModels().computeIfPresent(key, (id, model) -> new PalletModel(model, state));
+    }
+
+    @SubscribeEvent
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerBlockEntityRenderer(FactoryCrane.CRANE.get(), CraneRenderer::new);
     }

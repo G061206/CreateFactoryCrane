@@ -173,7 +173,7 @@ final class CraneScreen extends AbstractContainerScreen<CraneMenu> {
                 .minmax(new AABB(runway.at(Math.max(0, farLast), runway.span())));
             Vec3 hook = crane.visualPosition(partialTick);
             if (hook != null) {
-                bounds = bounds.minmax(new AABB(hook, hook.add(1, 1, 1)));
+                bounds = bounds.minmax(new AABB(hook.add(0, -crane.headDrop(), 0), hook.add(1, 1, 1)));
                 var shape = crane.cargoShape();
                 if (shape != null) bounds = bounds.minmax(new AABB(shape.min()).minmax(new AABB(shape.max())).move(hook));
             }

@@ -141,7 +141,7 @@ public final class CraneControllerEntity extends KineticBlockEntity implements I
                     runway.at(along, 0).toShortString());
             }
         }
-        var planned = load.route(runway, pickup, dropoff);
+        var planned = load.route(level, runway, pickup, dropoff);
         if (!load.fits(level, planned)) return load.spaceError();
         route = planned;
         parked = null;
@@ -164,9 +164,9 @@ public final class CraneControllerEntity extends KineticBlockEntity implements I
         if (error != null) return error;
         var load = level.getBlockState(selected);
         var shape = pickup.shape();
-        var trip = pickup.route(route.runway(), selected, route.landingCell());
+        var trip = pickup.route(level, route.runway(), selected, route.landingCell());
         if (!pickup.fits(level, trip)) return pickup.spaceError();
-        var clearance = new PathClearance(level, trip.runway(), shape, trip.pickup());
+        var clearance = new PathClearance(level, trip, shape, trip.pickup());
         if (!clearance.canMoveTo(trip.pickup(), true)) return message("path_blocked");
         BlockPos destination = trip.dropoff();
         for (BlockPos cursor = trip.pickup(); !cursor.equals(destination); ) {
@@ -236,6 +236,14 @@ public final class CraneControllerEntity extends KineticBlockEntity implements I
     }
 
     private void tickTrip(ServerLevel server) {
+        // Older saves tracked the top of the load but did not store the shoe's contact height.
+        if (route != null && route.headDrop() < 0) {
+            var reference = gluedCargo != null ? position : returning ? route.dropoff() : route.pickup();
+            if (server.hasChunkAt(reference)) {
+                route = route.withPalletContact(server, reference, gluedCargo);
+                sync();
+            }
+        }
         boolean signal = server.hasNeighborSignal(worldPosition);
         boolean pulse = signal && !lastSignal;
         if (signal != lastSignal) {
@@ -251,7 +259,7 @@ public final class CraneControllerEntity extends KineticBlockEntity implements I
         float rate = Math.min(1, Math.abs(getSpeed()) / 160f);
 
         BlockPos target = returning ? route.pickup() : route.dropoff();
-        var clearance = new PathClearance(server, route.runway(), cargoShape(), null);
+        var clearance = new PathClearance(server, route, cargoShape(), null);
         if (position.equals(target)) {
             if (rate == 0) return;
             stepProgress += rate;
@@ -310,13 +318,15 @@ public final class CraneControllerEntity extends KineticBlockEntity implements I
     private final class PathClearance {
         private final ServerLevel level;
         private final CraneRunway runway;
+        private final int contactDepth;
         private final CargoShape shape;
         private final BlockPos source;
         private int checkedAlong = Integer.MIN_VALUE;
 
-        PathClearance(ServerLevel level, CraneRunway runway, CargoShape shape, BlockPos source) {
+        PathClearance(ServerLevel level, CraneRoute trip, CargoShape shape, BlockPos source) {
             this.level = level;
-            this.runway = runway;
+            this.runway = trip.runway();
+            this.contactDepth = Math.max(0, (int) trip.headDrop());
             this.shape = shape;
             this.source = source;
         }
@@ -329,7 +339,7 @@ public final class CraneControllerEntity extends KineticBlockEntity implements I
                 checkedAlong = along;
             }
             if (shape != null && !shape.clear(level, hook, source)) return false;
-            var cell = hook.mutable();
+            var cell = hook.below(contactDepth).mutable();
             if (allowOccupiedCargoCell) cell.move(Direction.UP);
             for (; cell.getY() < worldPosition.getY() - 1; cell.move(Direction.UP)) {
                 if (shape != null && source != null && shape.contains(cell.subtract(source))) continue;
@@ -376,10 +386,11 @@ public final class CraneControllerEntity extends KineticBlockEntity implements I
 
     private record Pickup(CargoShape shape, boolean invalidPallet) {
         Pickup(CargoShape shape) { this(shape, false); }
-        CraneRoute route(CraneRunway runway, BlockPos selected, BlockPos landing) {
+        CraneRoute route(ServerLevel level, CraneRunway runway, BlockPos selected, BlockPos landing) {
             int rise = shape instanceof GluedCargo structure ? structure.palletRise() : 0;
-            return new CraneRoute(runway, selected.above(rise).immutable(), landing.immutable(),
-                shape == null ? 1 : 1 - shape.min().getY(), rise);
+            var planned = new CraneRoute(runway, selected.above(rise).immutable(), landing.immutable(),
+                shape == null ? 1 : 1 - shape.min().getY(), rise, 0);
+            return shape instanceof GluedCargo structure ? planned.withPalletContact(level, planned.pickup(), structure) : planned;
         }
         boolean fits(ServerLevel level, CraneRoute route) {
             return shape == null || (shape.fits(route.runway(), route.pickup()) && shape.fits(route.runway(), route.dropoff())
@@ -599,6 +610,7 @@ public final class CraneControllerEntity extends KineticBlockEntity implements I
         return route == null ? null : route.runway();
     }
     public BlockState cargo() { return cargo; }
+    public float headDrop() { return parked != null || route == null ? 0 : Math.max(0, route.headDrop()); }
     public VaultCargo vaultCargo() { return vaultCargo; }
     public GluedCargo gluedCargo() { return gluedCargo; }
     public BlockPos pickupPoint() { return route == null ? null : route.selectedPickup(); }
@@ -639,7 +651,10 @@ public final class CraneControllerEntity extends KineticBlockEntity implements I
             tag.putLong("Pickup", route.pickup().asLong());
             tag.putLong("Dropoff", route.landingCell().asLong());
             tag.putInt("CargoHeight", route.cargoHeight());
-            if (route.palletRise() > 0) tag.putInt("PalletRise", route.palletRise());
+            if (route.palletRise() > 0) {
+                tag.putInt("PalletRise", route.palletRise());
+                if (route.headDrop() >= 0) tag.putFloat("HeadDrop", route.headDrop());
+            }
             tag.putLong("CranePosition", position.asLong());
             tag.putString("Forward", route.runway().forward().getName());
             tag.putInt("Span", route.runway().span());
@@ -685,7 +700,8 @@ public final class CraneControllerEntity extends KineticBlockEntity implements I
             int span = legacy ? tag.getInt("OtherRail") - worldPosition.getZ() : tag.getInt("Span");
             var runway = new CraneRunway(worldPosition, legacy ? Direction.EAST : forward, span);
             route = new CraneRoute(runway, BlockPos.of(tag.getLong("Pickup")), BlockPos.of(tag.getLong("Dropoff")),
-                Math.max(1, tag.getInt("CargoHeight")), tag.getInt("PalletRise"));
+                Math.max(1, tag.getInt("CargoHeight")), tag.getInt("PalletRise"),
+                tag.getInt("PalletRise") > 0 && !tag.contains("HeadDrop") ? -1 : tag.getFloat("HeadDrop"));
             position = BlockPos.of(tag.getLong("CranePosition"));
         } else {
             route = null;

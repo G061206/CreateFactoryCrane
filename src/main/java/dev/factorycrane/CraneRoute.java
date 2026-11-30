@@ -2,10 +2,28 @@ package dev.factorycrane;
 
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.world.level.Level;
 
-record CraneRoute(CraneRunway runway, BlockPos pickup, BlockPos landingCell, int cargoHeight, int palletRise) {
+record CraneRoute(CraneRunway runway, BlockPos pickup, BlockPos landingCell, int cargoHeight, int palletRise, float headDrop) {
     CraneRoute(CraneRunway runway, BlockPos pickup, BlockPos landingCell, int cargoHeight) {
-        this(runway, pickup, landingCell, cargoHeight, 0);
+        this(runway, pickup, landingCell, cargoHeight, 0, 0);
+    }
+
+    // The trajectory follows the highest cargo for bridge clearance. The shoe follows
+    // the highest carried surface in the selected column, which can be much lower.
+    CraneRoute withPalletContact(Level level, BlockPos loadTop, GluedCargo cargo) {
+        if (palletRise == 0) return this;
+        float drop = palletRise;
+        for (int depth = 0; depth <= palletRise; depth++) {
+            var pos = loadTop.below(depth);
+            var state = cargo == null ? level.getBlockState(pos) : cargo.blocks().get(BlockPos.ZERO.below(depth));
+            if (state == null || state.isAir()) continue;
+            var shape = state.getShape(level, pos);
+            double height = shape.isEmpty() ? 1 : Math.clamp(shape.max(Direction.Axis.Y), 0, 1);
+            drop = depth + (float) (1 - height);
+            break;
+        }
+        return new CraneRoute(runway, pickup, landingCell, cargoHeight, palletRise, drop);
     }
 
     BlockPos selectedPickup() {
