@@ -50,6 +50,8 @@ public final class FactoryCrane {
         properties -> new FreightContainerBlock(1, 2, properties), freightProperties());
     static final DeferredBlock<FreightContainerBlock> LARGE_CONTAINER = BLOCKS.registerBlock("large_freight_container",
         properties -> new FreightContainerBlock(2, 3, properties), freightProperties());
+    static final DeferredBlock<FreightContainerBlock.Oversized> OVERSIZED_CONTAINER = BLOCKS.registerBlock(
+        "oversized_freight_container", FreightContainerBlock.Oversized::new, freightProperties());
     public static final DeferredBlock<CraneControllerBlock> CONTROLLER = BLOCKS.registerBlock("crane_controller", CraneControllerBlock::new,
         BlockBehaviour.Properties.of().strength(3.5f).noOcclusion().pushReaction(PushReaction.BLOCK));
     public static final DeferredItem<CraneConsoleItem> CONSOLE = ITEMS.registerItem("crane_console", CraneConsoleItem::new,
@@ -60,11 +62,13 @@ public final class FactoryCrane {
         () -> BlockEntityType.Builder.of(CraneControllerEntity::new, CONTROLLER.get()).build(null));
     static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FreightContainerEntity>> FREIGHT_INVENTORY =
         ENTITIES.register("freight_container", () -> BlockEntityType.Builder.of(FreightContainerEntity::new,
-            SMALL_CONTAINER.get(), LARGE_CONTAINER.get()).build(null));
+            SMALL_CONTAINER.get(), LARGE_CONTAINER.get(), OVERSIZED_CONTAINER.get()).build(null));
     private static final DeferredItem<FreightContainerItem> SMALL_CONTAINER_ITEM = ITEMS.registerItem(
         "small_freight_container", properties -> new FreightContainerItem(SMALL_CONTAINER.get(), properties));
     private static final DeferredItem<FreightContainerItem> LARGE_CONTAINER_ITEM = ITEMS.registerItem(
         "large_freight_container", properties -> new FreightContainerItem(LARGE_CONTAINER.get(), properties));
+    private static final DeferredItem<FreightContainerItem> OVERSIZED_CONTAINER_ITEM = ITEMS.registerItem(
+        "oversized_freight_container", properties -> new FreightContainerItem(OVERSIZED_CONTAINER.get(), properties));
 
     private static BlockBehaviour.Properties freightProperties() {
         return BlockBehaviour.Properties.of().strength(3.0f).sound(net.minecraft.world.level.block.SoundType.METAL)
@@ -85,6 +89,7 @@ public final class FactoryCrane {
                 output.accept(PALLET.get());
                 output.accept(SMALL_CONTAINER_ITEM.get());
                 output.accept(LARGE_CONTAINER_ITEM.get());
+                output.accept(OVERSIZED_CONTAINER_ITEM.get());
             })
             .build());
     }

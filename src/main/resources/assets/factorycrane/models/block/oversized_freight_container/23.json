@@ -1,0 +1,33 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "factorycrane:block/oversized_freight_container",
+    "panel": "factorycrane:block/oversized_freight_container"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "east": {
+          "texture": "#panel",
+          "uv": [
+            3.0,
+            4.0,
+            4.0,
+            5.0
+          ],
+          "cullface": "east"
+        }
+      }
+    }
+  ]
+}

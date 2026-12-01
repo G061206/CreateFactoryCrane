@@ -52,7 +52,7 @@ final class FreightContainerEntity extends BaseContainerBlockEntity {
         var stored = tag.getList("Items", Tag.TAG_COMPOUND);
         for (int i = 0; i < stored.size(); i++) {
             var entry = stored.getCompound(i);
-            // Existing worlds used unsigned byte slots. Int slots also cover 256–431.
+            // Existing worlds used unsigned byte slots. Int slots cover the full inventory.
             int slot = entry.contains("Slot", Tag.TAG_BYTE) ? Byte.toUnsignedInt(entry.getByte("Slot")) : entry.getInt("Slot");
             if (slot >= 0 && slot < items.size()) items.set(slot, ItemStack.parseOptional(registries, entry));
         }

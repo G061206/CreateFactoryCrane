@@ -4,6 +4,7 @@
     "factorycrane:runway_rail",
     "factorycrane:crane_controller",
     "factorycrane:small_freight_container",
-    "factorycrane:large_freight_container"
+    "factorycrane:large_freight_container",
+    "factorycrane:oversized_freight_container"
   ]
 }

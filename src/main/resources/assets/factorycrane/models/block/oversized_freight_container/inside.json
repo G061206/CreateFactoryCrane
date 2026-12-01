@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "factorycrane:block/oversized_freight_container",
+    "panel": "factorycrane:block/oversized_freight_container"
+  }
+}

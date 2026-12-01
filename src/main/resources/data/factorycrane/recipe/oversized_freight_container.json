@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": ["III", "CSC", "III"],
+  "key": {
+    "I": {"item": "minecraft:iron_ingot"},
+    "C": {"item": "factorycrane:large_freight_container"},
+    "S": {"item": "create:andesite_casing"}
+  },
+  "result": {"id": "factorycrane:oversized_freight_container", "count": 1}
+}

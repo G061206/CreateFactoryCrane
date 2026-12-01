@@ -1,0 +1,53 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "factorycrane:block/oversized_freight_container",
+    "panel": "factorycrane:block/oversized_freight_container"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "south": {
+          "texture": "#panel",
+          "uv": [
+            5.0,
+            2.0,
+            6.0,
+            3.0
+          ],
+          "cullface": "south"
+        },
+        "east": {
+          "texture": "#panel",
+          "uv": [
+            0.0,
+            5.0,
+            1.0,
+            6.0
+          ],
+          "cullface": "east"
+        },
+        "down": {
+          "texture": "#panel",
+          "uv": [
+            5.0,
+            6.0,
+            6.0,
+            7.0
+          ],
+          "cullface": "down"
+        }
+      }
+    }
+  ]
+}
