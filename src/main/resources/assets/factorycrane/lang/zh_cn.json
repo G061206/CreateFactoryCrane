@@ -1,4 +1,6 @@
 {
+  "gui.factorycrane.freight_previous": "上一页",
+  "gui.factorycrane.freight_next": "下一页",
   "block.factorycrane.small_freight_container": "小型集装箱",
   "block.factorycrane.large_freight_container": "大型集装箱",
   "message.factorycrane.freight_container_space": "集装箱放不下。请给整个箱体留出空间。",

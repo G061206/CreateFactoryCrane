@@ -15,6 +15,7 @@ public final class CraneClient {
     @SubscribeEvent
     public static void registerScreens(RegisterMenuScreensEvent event) {
         event.register(FactoryCrane.CRANE_MENU.get(), CraneScreen::new);
+        event.register(FactoryCrane.FREIGHT_MENU.get(), FreightContainerScreen::new);
     }
 
     @SubscribeEvent

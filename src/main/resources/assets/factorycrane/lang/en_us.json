@@ -1,4 +1,6 @@
 {
+  "gui.factorycrane.freight_previous": "Previous Page",
+  "gui.factorycrane.freight_next": "Next Page",
   "block.factorycrane.small_freight_container": "Small Freight Container",
   "block.factorycrane.large_freight_container": "Large Freight Container",
   "message.factorycrane.freight_container_space": "The freight container won't fit. Clear the full space for the container.",

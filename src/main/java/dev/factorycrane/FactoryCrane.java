@@ -5,6 +5,7 @@ import com.simibubi.create.api.registry.CreateRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -38,15 +39,17 @@ public final class FactoryCrane {
         BlockBehaviour.Properties.of().strength(3).noOcclusion());
     public static final DeferredHolder<MenuType<?>, MenuType<CraneMenu>> CRANE_MENU = MENUS.register("crane_controller",
         () -> IMenuTypeExtension.create((id, inventory, data) -> new CraneMenu(id, inventory, data.readBlockPos())));
+    public static final DeferredHolder<MenuType<?>, MenuType<FreightContainerMenu>> FREIGHT_MENU = MENUS.register(
+        "freight_container", () -> new MenuType<>(FreightContainerMenu::new, FeatureFlags.DEFAULT_FLAGS));
 
     public static final DeferredBlock<RunwayRailBlock> RAIL = BLOCKS.registerBlock("runway_rail", RunwayRailBlock::new,
         BlockBehaviour.Properties.of().strength(3.0f).noOcclusion());
     public static final DeferredBlock<FreightPalletBlock> PALLET = BLOCKS.registerBlock("freight_pallet", FreightPalletBlock::new,
         BlockBehaviour.Properties.of().strength(2.0f).sound(net.minecraft.world.level.block.SoundType.WOOD).noOcclusion());
     static final DeferredBlock<FreightContainerBlock> SMALL_CONTAINER = BLOCKS.registerBlock("small_freight_container",
-        properties -> new FreightContainerBlock(1, 2, 27, properties), freightProperties());
+        properties -> new FreightContainerBlock(1, 2, properties), freightProperties());
     static final DeferredBlock<FreightContainerBlock> LARGE_CONTAINER = BLOCKS.registerBlock("large_freight_container",
-        properties -> new FreightContainerBlock(2, 3, 54, properties), freightProperties());
+        properties -> new FreightContainerBlock(2, 3, properties), freightProperties());
     public static final DeferredBlock<CraneControllerBlock> CONTROLLER = BLOCKS.registerBlock("crane_controller", CraneControllerBlock::new,
         BlockBehaviour.Properties.of().strength(3.5f).noOcclusion().pushReaction(PushReaction.BLOCK));
     public static final DeferredItem<CraneConsoleItem> CONSOLE = ITEMS.registerItem("crane_console", CraneConsoleItem::new,
